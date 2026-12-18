@@ -1,0 +1,58 @@
+diff --git a/src/mock.ts b/src/mock.ts
+index fc6a892ee..d75d33c09 100644
+--- a/src/mock.ts
++++ b/src/mock.ts
+@@ -311,8 +311,20 @@ export function mockBackend(options: MockOptions = {}): Backend {
+       return typeof c === "function" ? c(message) : true;
+     },
+     async revealExport(_path: string) {},
+-    async readCssFile(_global: boolean) { return { text: "", revision: null }; },
+-    async saveCssFile(_global: boolean, text: string, _revision: string | null) { return text; },
++    // LOCAL SIMULATOR PATCH (not upstream): device CSS goes through the dev
++    // server's /__device-global.css (vite.sim.config.ts), like global.css on a device.
++    async readCssFile(global: boolean) {
++      if (!global) return { text: "", revision: null };
++      const r = await fetch("/__device-global.css", { cache: "no-store" });
++      if (!r.ok) throw new Error(`read failed: ${r.status}`);
++      return { text: await r.text(), revision: r.headers.get("x-revision") || null };
++    },
++    async saveCssFile(global: boolean, text: string, revision: string | null) {
++      if (!global) return text;
++      const r = await fetch("/__device-global.css", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, revision }) });
++      if (!r.ok) throw new Error(await r.text());
++      return r.headers.get("x-revision") ?? "";
++    },
+     async pickFolder(_title?: string, _defaultPath?: string): Promise<string | null> {
+       return null; // no native dialog in the browser mock
+     },
+@@ -419,11 +431,15 @@ export function mockBackend(options: MockOptions = {}): Backend {
+     },
+     async setSmoothScroll(_value: boolean): Promise<void> {},
+     async getAppBool(key: string, fallback: boolean): Promise<boolean> {
++      // LOCAL SIMULATOR PATCH: persisted in localStorage so device settings survive a reload.
++      const stored = globalThis.localStorage?.getItem(`sim-bool:${key}`);
++      if (stored !== null && stored !== undefined) return stored === "true";
+       const v = mockAppBools[key];
+       return v === undefined ? fallback : v;
+     },
+     async setAppBool(key: string, value: boolean): Promise<void> {
+       mockAppBools[key] = value;
++      globalThis.localStorage?.setItem(`sim-bool:${key}`, String(value));
+     },
+     async defenderHint() {
+       return { show: false };
+@@ -433,11 +449,14 @@ export function mockBackend(options: MockOptions = {}): Backend {
+       return { outcome: "declined" as const };
+     },
+     async getAppString(key: string, fallback: string): Promise<string> {
++      const stored = globalThis.localStorage?.getItem(`sim-str:${key}`);
++      if (stored !== null && stored !== undefined) return stored;
+       const v = mockAppStrings[key];
+       return v === undefined ? fallback : v;
+     },
+     async setAppString(key: string, value: string | null): Promise<void> {
+       if (value === null) delete mockAppStrings[key]; else mockAppStrings[key] = value;
++      if (value === null) globalThis.localStorage?.removeItem(`sim-str:${key}`); else globalThis.localStorage?.setItem(`sim-str:${key}`, value);
+     },
+     async setUiLocale(): Promise<void> { /* no native shell in the mock */ },
+     async applySpellcheck(): Promise<void> { /* no native webview in the mock */ },

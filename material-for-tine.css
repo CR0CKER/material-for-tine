@@ -1,0 +1,2257 @@
+/* Material for Tine: a Material 3 look for Tine on Android.
+   Built against Tine Beta 0.10.0-beta.2. Paste into Settings → Appearance → Custom CSS →
+   Edit global CSS (device CSS: stays on the phone, never in the graph).
+   Every rule sits inside @media (pointer: coarse), so the same text does
+   nothing on a desktop with a mouse. Colours: GNOME Adwaita's neutral
+   greys with Tine's blue, or the accent picked in Tine's settings; light and dark, following Tine's own light/dark switch. Layout ideas from Obsidian's
+   Android app. Use with the Default colour scheme, and turn on Settings →
+   "Navigation buttons at the bottom". */
+
+@media (pointer: coarse) {
+
+/* ── Colour roles: Adwaita (libadwaita) greys with Tine's blue ─────────── */
+/* The role names follow Material 3 so the component rules below read the same;
+   the greys are Adwaita's, the accent is Tine's default blue. Accent text (links, active labels) is --md-primary;
+   filled accent surfaces (switches, checkboxes, New page) use --md-accent-bg. */
+html[data-theme="light"] {
+  --md-primary: #1c66c2;
+  --md-on-primary: #ffffff;
+  --md-accent-bg: #1f6fd0;
+  --md-on-accent-bg: #ffffff;
+  --md-primary-container: var(--md-accent-bg);
+  --md-on-primary-container: var(--md-on-accent-bg);
+  --md-secondary-container: rgba(0, 0, 6, 0.1);
+  --md-on-secondary-container: rgba(0, 0, 6, 0.8);
+  --md-tertiary: #1c66c2;
+  --md-error: #c01c28;
+  --md-surface: #ffffff;
+  --md-on-surface: rgba(0, 0, 6, 0.8);
+  --md-on-surface-variant: rgba(0, 0, 6, 0.6);
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #fafafb;
+  --md-surface-container: #ffffff;
+  --md-surface-container-high: #f3f3f5;
+  --md-surface-container-highest: #ebebed;
+  --md-sidebar: #ebebed;
+  --md-bar: #fafafb;
+  --md-outline: rgba(0, 0, 6, 0.45);
+  --md-outline-variant: rgba(0, 0, 6, 0.15);
+  --md-inverse-surface: #3d3d41;
+  --md-inverse-on-surface: #ffffff;
+  --md-inverse-primary: #6cb0ff;
+  --md-mark-bg: #f8e45c;
+  --md-mark-fg: #3d3846;
+  --md-shadow-rgb: 0, 0, 6;
+}
+html[data-theme="dark"] {
+  --md-primary: #6cb0ff;
+  --md-on-primary: rgba(0, 0, 6, 0.8);
+  --md-accent-bg: #1f6fd0;
+  --md-on-accent-bg: #ffffff;
+  --md-primary-container: var(--md-accent-bg);
+  --md-on-primary-container: var(--md-on-accent-bg);
+  --md-secondary-container: rgba(255, 255, 255, 0.1);
+  --md-on-secondary-container: #ffffff;
+  --md-tertiary: #6cb0ff;
+  --md-error: #ff7b63;
+  --md-surface: #1d1d20;
+  --md-on-surface: #ffffff;
+  --md-on-surface-variant: rgba(255, 255, 255, 0.6);
+  --md-surface-container-lowest: #1d1d20;
+  --md-surface-container-low: #222226;
+  --md-surface-container: #36363a;
+  --md-surface-container-high: #2e2e32;
+  --md-surface-container-highest: #3a3a3e;
+  --md-sidebar: #2e2e32;
+  --md-bar: #222226;
+  --md-outline: rgba(255, 255, 255, 0.45);
+  --md-outline-variant: rgba(255, 255, 255, 0.15);
+  --md-inverse-surface: #4a4a4f;
+  --md-inverse-on-surface: #ffffff;
+  --md-inverse-primary: #8cc2ff;
+  --md-mark-bg: rgba(246, 211, 45, 0.5);
+  --md-mark-fg: #000000;
+  --md-shadow-rgb: 0, 0, 0;
+}
+
+/* An accent picked in Tine (Settings → Appearance → Accent color) replaces the
+   blue. Tine writes it inline on <html> as --accent. Filled surfaces use the
+   colour as picked, with black or white on top, whichever reads better (the two
+   tie at a luminance of .179). Text and icons keep its hue, but are darkened on
+   light and lightened on dark so they stay readable (a light red or magenta as
+   strong as the original doesn't exist on screen, hence the cap on c). "Reset"
+   there brings the blue back.
+   Android's colour dialog always offers the same eight swatches and CSS can't
+   add any, so two of them stand for nicer colours: Yellow (#ffff00) for Adwaita's
+   yellow, Green (#00ff00) for the green of Tine's logo, a little calmer. */
+@supports (color: oklch(from red l c h)) {
+  html[data-theme] { --mt-accent-yellow: #c88800; --mt-accent-green: #23a679; }
+  html[data-theme][style*="--accent:"] { --mt-accent: var(--accent); }
+  html[data-theme][style*="--accent: #ffff00"] { --mt-accent: var(--mt-accent-yellow); }
+  html[data-theme][style*="--accent: #00ff00"] { --mt-accent: var(--mt-accent-green); }
+  html[data-theme][style*="--accent:"] {
+    --md-accent-bg: var(--mt-accent);
+    --md-on-accent-bg: color(from var(--mt-accent) xyz-d65 calc(.9505 * clamp(0, (.179 - y) * 9999, 1)) clamp(0, (.179 - y) * 9999, 1) calc(1.089 * clamp(0, (.179 - y) * 9999, 1)));
+    --md-tertiary: var(--md-primary);
+    --md-inverse-primary: oklch(from var(--mt-accent) max(l, .84) min(c, .1) h);
+  }
+  html[data-theme="light"][style*="--accent:"] { --md-primary: oklch(from var(--mt-accent) min(l, .49) c h); }
+  html[data-theme="dark"][style*="--accent:"] { --md-primary: oklch(from var(--mt-accent) max(l, .77) min(c, .15) h); }
+  /* On <body>, since --md-primary is made from the --accent on <html>. */
+  html[data-theme][style*="--accent:"] > body {
+    --accent: var(--md-primary);
+    --link-color: var(--md-primary);
+  }
+}
+
+/* Tine's own tokens, mapped onto the roles. */
+html[data-theme] {
+  --bg-primary: var(--md-surface);
+  --bg-secondary: var(--md-surface-container-low);
+  --bg-tertiary: var(--md-surface-container-high);
+  --bg-quaternary: var(--md-surface-container-highest);
+  --text-title: var(--md-on-surface);
+  --text-primary: var(--md-on-surface);
+  --text-secondary: var(--md-on-surface-variant);
+  --text-muted: var(--md-on-surface-variant);
+  --accent: var(--md-primary);
+  --on-accent: var(--md-on-accent-bg);
+  --link-color: var(--md-primary);
+  --link-hover: var(--md-primary);
+  --tag-color: var(--md-tertiary);
+  --border-color: var(--md-outline-variant);
+  --guide-color: color-mix(in srgb, var(--md-outline-variant) 80%, transparent);
+  --guide-hover: var(--md-outline);
+  /* Tine 0.10 tints the indent guides per nesting level (blue, orange, teal…);
+     here all six levels are the one neutral line, as in GNOME. */
+  --guide-level-1: var(--guide-color);
+  --guide-level-2: var(--guide-color);
+  --guide-level-3: var(--guide-color);
+  --guide-level-4: var(--guide-color);
+  --guide-level-5: var(--guide-color);
+  --guide-level-6: var(--guide-color);
+  --bullet-color: var(--md-outline);
+  --bullet-ring: color-mix(in srgb, var(--md-on-surface) 10%, transparent);
+  --selection-bg: color-mix(in srgb, var(--md-accent-bg) 30%, transparent);
+  --block-select-bg: color-mix(in srgb, var(--md-accent-bg) 15%, transparent);
+  --block-highlight: var(--md-surface-container);
+  --code-bg: var(--md-surface-container-high);
+  --mark-bg: var(--md-mark-bg);
+  --mark-text: var(--md-mark-fg);
+  --match-mark-bg: color-mix(in srgb, var(--md-accent-bg) 35%, transparent);
+  --marker-color: var(--md-outline);
+  --done-color: var(--md-outline);
+  --tine-danger-color: var(--md-error);
+
+  /* Type: Roboto (Android's system face), M3 sizes. */
+  --ls-font-family: Roboto, "Google Sans Text", system-ui, sans-serif;
+  --tine-content-font: Roboto, "Google Sans Text", system-ui, sans-serif;
+  --tine-editable-font: Roboto, "Google Sans Text", system-ui, sans-serif;
+  --ls-headbar-height: 64px;
+
+  /* Shared pieces. */
+  --md-state-press: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+  --md-elev-2: 0 1px 2px rgba(var(--md-shadow-rgb), .3), 0 2px 6px 2px rgba(var(--md-shadow-rgb), .15);
+  --md-elev-3: 0 1px 3px rgba(var(--md-shadow-rgb), .3), 0 4px 8px 3px rgba(var(--md-shadow-rgb), .15);
+  --md-ease: cubic-bezier(.2, 0, 0, 1);
+}
+html[data-theme] body { background: var(--md-surface); }
+
+/* ── Top app bar ───────────────────────────────────────────────────────── */
+.topbar {
+  padding: 0 4px;
+  gap: 0;
+  border-bottom: 0;
+  background: var(--md-surface);
+}
+.topbar .icon-btn {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  background-clip: content-box;
+  border: 4px solid transparent; /* 40px circle inside a 48px target */
+  box-sizing: border-box;
+  transition: background-color 150ms var(--md-ease);
+}
+.topbar .icon-btn svg { width: 24px; height: 24px; }
+.topbar .icon-btn:active:not(:disabled) { background-color: var(--md-state-press); }
+.topbar .icon-btn.active {
+  background-color: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.topbar .icon-btn:disabled { opacity: .38; }
+.topbar-right { gap: 0; }
+/* The hairline Tine draws before Settings. */
+.topbar .topbar-sep { display: none; }
+
+/* 48px targets need more room than Tine's toolbar tiers assume, so on a phone
+   the bar always uses its "…" menu for the optional actions (Go to date,
+   Journals, Share, Theme) and for Forward. Back stays; Android's back gesture
+   also works. Bar: Sidebar, Search, Back, Workspace | Right sidebar, …, Settings. */
+@media (max-width: 640px) {
+  .topbar .topbar-optional-action,
+  .topbar .topbar-navigation-action[title="Go forward"] { display: none; }
+  .topbar .topbar-right { margin-left: auto; }
+  .topbar .topbar-overflow { display: block; position: static; }
+  .topbar .topbar-overflow [data-topbar-overflow-action="forward"] { display: flex; }
+  .topbar .topbar-overflow [data-topbar-overflow-action="back"],
+  .topbar .topbar-overflow [data-topbar-overflow-action="right-sidebar"],
+  .topbar .topbar-overflow .topbar-overflow-sep { display: none; }
+  .topbar .topbar-overflow-menu {
+    inset-inline-end: 8px;
+    min-width: min(200px, calc(100% - 16px));
+    max-width: calc(100% - 16px);
+    max-height: calc(100vh - var(--ls-headbar-height) - 16px);
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+}
+
+/* Workspace switcher as an M3 assist chip. */
+.workspace-switcher-btn {
+  height: 32px;
+  padding: 0 8px 0 6px;
+  gap: 6px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.workspace-switcher-btn[aria-expanded="true"] {
+  background: var(--md-secondary-container);
+  border-color: transparent;
+  color: var(--md-on-secondary-container);
+}
+.workspace-switcher-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--md-accent-bg);
+  color: var(--md-on-accent-bg);
+  font-size: 11px;
+}
+
+/* ── Bottom navigation bar (Obsidian-style), no top bar ─────────────────── */
+/* Every bottom-bar rule applies only in Tine's phone layout
+   (data-mobile-drawer-mode). On wide screens (landscape, tablets) Tine keeps a
+   fixed sidebar and its own top bar with Settings; those stay as they are.
+   :where() keeps the added condition out of the rules' priority. */
+/* Needs Settings → Appearance → "Navigation buttons at the bottom" (device
+   setting). With it on, the top bar goes away and one row sits within thumb
+   reach: Journals · Calendar · Panel · Menu, with Search as a round button
+   above it. Tine renders Menu (its sidebar button) and Search in this row
+   itself. Journals, Calendar and Panel are the top bar's own buttons (found by
+   their data-toolbar-action), pinned into their slots with position: fixed, so
+   they keep working as before. Settings is the gear in the Menu sheet; Back is
+   left to Android's back gesture; Forward has no button. Theme is in Settings →
+   Appearance, Share in the page's "…" menu. The row gives way to the editing
+   toolbar while typing. With the setting off, the top bar of the previous
+   section stays. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) {
+  --ls-headbar-height: 0px;
+}
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar { /* + 1px border = the pinned buttons' 4px */
+  border-top: 1px solid var(--md-outline-variant);
+  background: var(--md-bar);
+  box-sizing: border-box;
+}
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .navigation-actions {
+  display: grid;
+  height: 100%;
+  align-items: center;
+  gap: 0;
+  overflow: visible;
+}
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn,
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"]) {
+  width: auto;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn svg,
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar .topbar-right > button svg { width: 24px; height: 24px; }
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn:active:not(:disabled),
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar .topbar-right > button:active { background: var(--md-state-press); }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="right-sidebar"].active {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn[title^="Toggle sidebar"] { grid-row: 1; }
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn[data-search-trigger] { grid-column: 4; grid-row: 1; }
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn:is([title="Go back"], [title="Go forward"]) { display: none; }
+
+/* The top bar folds to nothing; only the three pinned buttons and the
+   calendar's popup stay. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar {
+  container-type: normal; /* else it traps position: fixed */
+  height: 0;
+  min-height: 0;
+  flex: 0 0 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+}
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar > :not(.topbar-right),
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar .topbar-right > :not([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"], .dp-overlay) {
+  display: none !important;
+}
+/* !important also beats the inline display: none Tine's toolbar sets on
+   buttons it can't fit, and the order of a customised toolbar. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"]) {
+  position: fixed;
+  width: var(--mt-slot);
+  display: flex !important;
+  order: 0 !important;
+}
+/* Slots 2, 3 and 5 (0-based 1, 2, 4). */
+/* While the keyboard's editing toolbar replaces the row, so do these. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"]))[data-mobile-editing-dock]:has(.mobile-navigation-toolbar) .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"]) { display: none !important; }
+
+/* The calendar opens as a card just above the row, centred. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .calendar-jump-pop {
+  top: auto;
+  bottom: calc(var(--system-inset-bottom) + var(--mobile-navigation-height) + 8px);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(328px, calc(100vw - 16px));
+}
+
+/* ── Page header ───────────────────────────────────────────────────────── */
+.page-title,
+.page-title.journal-title {
+  font-family: var(--ls-font-family);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.page-title.journal-title { font-size: 20px; line-height: 28px; }
+/* The calendar mark before a journal date: the size of the text, full strength. */
+.page-title .title-cal {
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline-end: 0.35em;
+  opacity: 1;
+  color: var(--md-primary);
+  vertical-align: -0.17em;
+}
+
+/* Carry buttons ("Previous", "Last 7d", "To today") as M3 assist chips. */
+.carry-btn {
+  min-width: 0;
+  min-height: 32px;
+  border: 1px solid var(--md-outline-variant);
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font: 500 14px/20px var(--ls-font-family);
+  letter-spacing: .1px;
+}
+.carry-btn:active { background: var(--md-state-press); }
+/* Narrow phones (under 400px): a smaller date and tighter chips, so the date fits. */
+@media (max-width: 400px) {
+  .page-title.journal-title { font-size: 18px; }
+  .carry-btn { padding: 0 8px; }
+  .page-carry-actions { gap: 4px; }
+}
+/* Page header: star, Table and ⋮ as M3 icon buttons (24px icons, 48px targets, a
+   circle when pressed). Share is in the ⋮ menu, so its button goes. */
+.page-title-actions > .page-share-btn { display: none; }
+.page-title-actions > :is(.fav-star, .page-actions-trigger, .tag-table-toggle) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--md-on-surface-variant);
+  -webkit-tap-highlight-color: transparent;
+}
+.page-title-actions > :is(.fav-star, .tag-table-toggle).active { color: var(--md-primary); }
+.page-title-actions > :is(.fav-star, .page-actions-trigger, .tag-table-toggle):active { background: var(--md-state-press); }
+.fav-star .star-icon { width: 24px; height: 24px; }
+/* Table: an icon, filled while the table is shown. */
+.page-title-actions > .tag-table-toggle {
+  --mt-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 9.5h16M4 14.75h16M10 9.5V20'/%3E%3C/svg%3E");
+  font-size: 0;
+}
+.page-title-actions > .tag-table-toggle.active {
+  --mt-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 3.2h12A2.8 2.8 0 0 1 20.8 6v2.6H3.2V6A2.8 2.8 0 0 1 6 3.2zM3.2 10.3h6v3.6h-6zM10.9 10.3h9.9v3.6h-9.9zM3.2 15.6h6v5.2H6A2.8 2.8 0 0 1 3.2 18zM10.9 15.6h9.9V18a2.8 2.8 0 0 1-2.8 2.8h-7.1z'/%3E%3C/svg%3E");
+}
+.tag-table-toggle::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--mt-icon) center / contain no-repeat;
+          mask: var(--mt-icon) center / contain no-repeat;
+}
+/* As M3's small app bar: the title at the left, the buttons always at the right
+   edge, level with its first line. Journals (with their chips) keep Tine's row.
+   Anything else Tine adds gets a line below. */
+.page-title-row:not(:has(.page-carry-actions)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+  align-items: start;
+  gap: 0;
+  > .page-title-main > * { grid-column: 1 / -1; } /* (the wrapper itself has no box) */
+  > .page-title-main > :is(.page-title, .page-title-input) {
+    grid-area: 1 / 1;
+    min-width: 0;
+    margin: 10px 0;
+    line-height: 28px;
+    overflow-wrap: anywhere;
+  }
+  :is(.page-title:not(.journal-title), .page-title-input) { font-size: 22px; font-weight: 400; }
+  > .page-title-actions { display: contents; }
+  > .page-title-actions > * { grid-column: 1 / -1; justify-self: start; }
+  > .page-title-actions > .tag-table-toggle { grid-area: 1 / 2; }
+  > .page-title-actions > .fav-star { grid-area: 1 / 3; }
+  > .page-title-actions > .page-actions-trigger { grid-area: 1 / 4; margin-inline-end: -12px; }
+}
+
+/* Properties (status, author …): names in quiet grey, so that only real links have
+   colour. A tap on a name still opens its page. */
+.page-properties, .block-properties, .peek-page-properties {
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: var(--md-on-surface);
+  overflow-wrap: anywhere; /* long links stay inside the box */
+}
+:is(.page-properties, .block-properties, .peek-page-properties) .prop-key,
+:is(.page-properties, .block-properties, .peek-page-properties) .prop-key .page-ref {
+  color: var(--md-on-surface-variant);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 0;
+}
+/* Android's vertical dots instead of Tine's "⋯": page header, Panel, its items
+   and queries. */
+html[data-theme] { --mt-icon-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'/%3E%3C/svg%3E"); }
+.page-actions-trigger > span, .rs-actions-button, .qc-actions > summary { font-size: 0; }
+.page-actions-trigger > span, .rs-actions-button::before, .qc-actions > summary::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--mt-icon-more) center / contain no-repeat;
+          mask: var(--mt-icon-more) center / contain no-repeat;
+}
+/* Panel: ⋮ as the same round 48px button as the ✕ beside it. */
+.rs-actions-button {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--md-on-surface-variant);
+  -webkit-tap-highlight-color: transparent;
+}
+.rs-actions-button:hover:not(:focus-visible, :active), .rs-item-toggle:hover:not(:focus-visible, :active) { background: none; color: var(--md-on-surface-variant); }
+/* A query's Share, Edit and ⋮: 20px icons in 40px circles, as far apart as before
+   and without making the header taller. */
+.query-header :is(.qc-share, .qc-edit, .qc-actions > summary) {
+  width: 40px;
+  height: 40px;
+  margin-block: -4px;
+  margin-inline-end: -4px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--md-on-surface-variant);
+  -webkit-tap-highlight-color: transparent;
+}
+.query-header :is(.qc-share, .qc-edit) svg { width: 20px; height: 20px; }
+.qc-actions > summary::before { width: 20px; height: 20px; }
+.query-header :is(.qc-edit, .qc-actions > summary) { margin-inline-start: -4px; }
+.query-header .qc-edit { font-size: 20px; }
+.qc-actions { display: flow-root; height: 32px; }
+:is(.rs-actions-button, .rs-item-toggle):active, .query-header :is(.qc-share, .qc-edit, .qc-actions > summary):active { background: var(--md-state-press); }
+/* The accent field shows the colour in use (see the swatches above). */
+.settings-color::-webkit-color-swatch { background-color: var(--md-accent-bg) !important; }
+/* Android's dialog shows its own bright green and yellow, so a line under the
+   field shows what those two give. */
+@supports (color: oklch(from red l c h)) {
+  .settings-row:has(.settings-color) { flex-wrap: wrap; }
+  .settings-row:has(.settings-color)::after {
+    content: "In the color dialog, Green and Yellow give these two shades. Other colors are used as shown.";
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    min-height: 32px;
+    padding-inline-end: 88px;
+    color: var(--md-on-surface-variant);
+    font: 400 14px/20px var(--ls-font-family);
+    background:
+      radial-gradient(circle 14px, var(--mt-accent-green) 13.5px, transparent 14px) right 36px center / 28px 28px no-repeat,
+      radial-gradient(circle 14px, var(--mt-accent-yellow) 13.5px, transparent 14px) right center / 28px 28px no-repeat;
+  }
+}
+
+/* Fold arrows: an outlined chevron instead of Tine's filled triangle (right when
+   folded, down when open; Tine does the turning). Blocks and reference groups
+   get the same one; `scale` enlarges the latter without moving their labels. */
+.triangle path {
+  d: path("M9 6l6 6-6 6");
+  fill: none;
+  stroke: var(--md-on-surface-variant);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.collapse-toggle .triangle, .ref-collapse .triangle { transition: transform 200ms var(--md-ease); }
+.ref-collapse .triangle { scale: 1.4; }
+@media (prefers-reduced-motion: reduce) {
+  .collapse-toggle .triangle, .ref-collapse .triangle { transition: none; }
+}
+/* A Panel item's arrow is a text "▸" that Tine turns: the same chevron instead. */
+.rs-item-toggle {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  margin-inline-start: -8px;
+  border-radius: 50%;
+  color: var(--md-on-surface-variant);
+  -webkit-tap-highlight-color: transparent;
+}
+.rs-item-toggle span {
+  width: 20px;
+  height: 20px;
+  font-size: 0;
+  background: currentColor;
+  -webkit-mask: var(--mt-icon-chevron) center / contain no-repeat;
+          mask: var(--mt-icon-chevron) center / contain no-repeat;
+  transition: transform 200ms var(--md-ease);
+}
+html[data-theme] { --mt-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { .rs-item-toggle span { transition: none; } }
+/* Pressed: a circle, not Android's blue flash over the whole touch area. What
+   has no pressed look of its own flashes in the same neutral grey. */
+html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
+:is(.collapse-toggle, .ref-collapse, .bullet-container, .carry-btn, .nav-item, .nav-page) { -webkit-tap-highlight-color: transparent; }
+.collapse-toggle.has-children:active { background: radial-gradient(circle closest-side, var(--md-state-press) calc(100% - .5px), transparent); }
+.bullet-container:active { border-radius: 50%; background: var(--md-state-press); box-shadow: 0 0 0 6px var(--md-state-press); }
+/* On phones Tine puts a block's arrow at the end of its row: 48px wide, as high
+   as a one-line row (48px would reach into the next block), in line with ⋮. */
+@media (max-width: 640px) {
+  .collapse-toggle { width: 48px; height: 32px; }
+  .collapse-toggle .triangle { width: 20px; height: 20px; }
+  .block-main:has(> .block-controls > .collapse-toggle.has-children) > .block-content-wrapper { padding-inline-end: 48px; }
+}
+.today-sections-customize {
+  color: var(--md-primary);
+  font: 500 14px/20px var(--ls-font-family);
+}
+
+/* ── Content ───────────────────────────────────────────────────────────── */
+/* Queries (Scheduled & Deadline …) as M3 filled cards. */
+.query-block {
+  border: 0;
+  border-radius: 12px;
+  background: var(--md-surface-container-low);
+}
+.query-title { font: 500 16px/24px var(--ls-font-family); color: var(--md-on-surface); }
+.query-count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font: 500 11px/16px var(--ls-font-family);
+  text-align: center;
+}
+
+/* The pinned parent row (the block you're scrolling inside, held at the top)
+   takes the colour of the card it sits in: Linked References groups and
+   query cards are --bg-secondary, not the page's --bg-primary. */
+:is(.reference-group, .query-block) .sticky-ancestor button { background: var(--bg-secondary); }
+
+/* Dates and code. */
+.date-chip {
+  border-radius: 8px;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}
+.code-block,
+.inline-code { border-radius: 12px; }
+.inline-code { border-radius: 6px; }
+
+/* Checkboxes: M3 checkbox (2px border, 2px corners, primary when done). */
+.block-task-checkbox {
+  border-width: 2px;
+  border-radius: 2px;
+}
+.block-task-checkbox.checked { background: var(--md-accent-bg); }
+
+/* ── Navigation drawer (left) and side sheet (right) ───────────────────── */
+.mobile-drawer-scrim { background: rgba(0, 0, 0, .32); }
+.app-container[data-mobile-drawer-mode="true"] .left-sidebar {
+  width: min(280px, calc(100% - 56px)) !important;
+  max-width: calc(100% - 56px);
+  border: 0;
+  border-radius: 0 16px 16px 0;
+  background: var(--md-sidebar);
+  box-shadow: var(--md-elev-2);
+}
+.app-container[data-mobile-drawer-mode="true"] .right-sidebar {
+  border: 0;
+  border-radius: 16px 0 0 16px;
+  background: var(--md-sidebar);
+  box-shadow: var(--md-elev-2);
+}
+
+/* Header: empty in the Menu sheet (its own header row is further down); the ✕
+     is hidden: a tap outside, a swipe or Back closes the sheet. */
+:where(.app-container[data-mobile-drawer-mode="true"]) .left-sidebar .sidebar-header { padding: 0; }
+.left-sidebar .app-logo,
+.app-container[data-mobile-drawer-mode="true"] .sidebar-close { display: none; }
+
+/* Destinations: Journals 48px, everything else 44px, one type size, a
+   full-round active indicator. Sections are split by a hairline with 4px
+   around it instead of 16px gaps. */
+.left-sidebar .nav-item {
+  min-height: 48px;
+  padding: 0 16px;
+  gap: 12px;
+  border-radius: 24px;
+  color: var(--md-on-surface-variant);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.left-sidebar .nav-page {
+  min-height: 44px;
+  padding: 0 16px;
+  gap: 12px;
+  border-radius: 22px;
+  color: var(--md-on-surface-variant);
+  font: 400 14px/20px var(--ls-font-family);
+}
+.left-sidebar .nav-section > :not(.nav-section-header) { margin-inline-start: 0; }
+.left-sidebar .nav-section .nav-page { padding-inline-start: 40px; } /* under the heading's text, past the caret */
+.left-sidebar :is(.nav-item, .nav-page):active { background: var(--md-state-press); }
+.left-sidebar :is(.nav-item, .nav-page).active {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-weight: 600;
+}
+.left-sidebar .nav-icon { width: 24px; height: 24px; flex: 0 0 24px; color: inherit; }
+.left-sidebar .nav-section {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+.left-sidebar .nav-section-header,
+.left-sidebar .nav-section-toggle,
+.left-sidebar .nav-all-pages-open {
+  min-height: 44px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 22px;
+  color: var(--md-on-surface-variant);
+  font: 500 14px/20px var(--ls-font-family);
+  letter-spacing: .1px;
+  text-transform: none;
+}
+.left-sidebar .nav-all-pages-open.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.left-sidebar .nav-fav-add-group {
+  min-height: 40px;
+  padding: 0 16px 0 40px;
+  display: flex;
+  align-items: center;
+  color: var(--md-on-surface-variant);
+  font: 400 14px/20px var(--ls-font-family);
+}
+
+/* Base styles of the drawer's rows. The Menu sheet further down decides which
+     of them show and where. */
+.app-container[data-mobile-drawer-mode="true"] .nav-contents {
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+}
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > * { grid-column: 1 / -1; min-width: 0; }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > .nav-section:has(> .nav-all-pages-open) {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open {
+  min-height: 72px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
+  color: var(--md-on-surface);
+  font: 500 14px/20px var(--ls-font-family);
+  text-align: start;
+}
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open.active {
+  background: color-mix(in srgb, var(--md-accent-bg) 22%, transparent);
+  color: var(--md-on-surface);
+  font-weight: 600;
+}
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > :is(.nav-item.nav-first-level, .nav-section:has(> .nav-all-pages-open)) :is(.nav-icon) { width: 24px; height: 24px; }
+/* Pages row (Tine's "All pages"). */
+.app-container[data-mobile-drawer-mode="true"] .nav-contents { row-gap: 0; }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > :is(.nav-item.nav-first-level, .nav-section:has(> .nav-all-pages-open)) { height: auto; align-self: stretch; margin: 0 0 8px; }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open { height: auto; }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > .nav-section:not(:has(> .nav-all-pages-open)) { margin-top: 0; }
+
+/* Graph picker and Settings gear. The Menu sheet puts both in its header. */
+.app-container[data-mobile-drawer-mode="true"] :is(.left-sidebar-scroll, .left-sidebar-inner, .sidebar-header, .sidebar-footer) { position: static; }
+.app-container[data-mobile-drawer-mode="true"] .left-sidebar-scroll { border-bottom: 1px solid var(--md-outline-variant); }
+:where(.app-container[data-mobile-drawer-mode="true"]) .sidebar-footer { padding: 0; height: 0; }
+.mobile-drawer-settings {
+  align-self: flex-end;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  margin: 4px 68px 8px 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font-size: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-drawer-settings::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mobile-drawer-settings:is(:active, :focus-visible) { background: var(--md-state-press); color: var(--md-on-surface); }
+/* New page: a round + (its name stays for screen readers). */
+.new-page-btn:active { background: color-mix(in srgb, var(--md-on-primary-container) 12%, var(--md-primary-container)); }
+/* The graph picker, bottom left; its menu opens upward. */
+.app-container[data-mobile-drawer-mode="true"] .sidebar-graph-row {
+  position: absolute;
+  z-index: 2;
+  height: 48px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+.app-container[data-mobile-drawer-mode="true"] .sidebar-graph-row .graph-switch { min-width: 0; margin: 0; }
+.app-container[data-mobile-drawer-mode="true"] .graph-switch-btn {
+  gap: 10px;
+  font: 500 14px/20px var(--ls-font-family);
+}
+.app-container[data-mobile-drawer-mode="true"] .graph-switch-btn:active { background: var(--md-state-press); }
+.app-container[data-mobile-drawer-mode="true"] .graph-switch-icon { width: 20px; height: 20px; flex: 0 0 20px; }
+.app-container[data-mobile-drawer-mode="true"] .graph-switch .graph-switch-menu {
+  inset-inline-end: auto;
+  width: max-content;
+  min-width: 100%;
+  max-width: calc(100vw - 48px);
+}
+
+/* Right sheet header. */
+.right-sidebar-header {
+  min-height: 56px;
+  padding: 0 8px 0 24px;
+  border-bottom: 0;
+  color: var(--md-on-surface);
+  font: 400 22px/28px var(--ls-font-family);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.right-sidebar-header .rs-close {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+/* ── Close buttons: one round ✕ everywhere ────────────────────────────── */
+/* Tine draws its close buttons as svg icons, "✕", "×" or "x" in
+   different sizes. Here every one of them is the same Material "close" icon
+   (24px) in the same colour, in a round 48px target with a 40px pressed
+   circle; only rows (tabs, a toast) use a smaller 32px circle. Delete and
+   remove buttons (comments, favourites, sort chips) are actions, not closes,
+   and keep their own look. */
+:is(
+  .sidebar-close,
+  .rs-close,
+  .settings-close,
+  .comment-popup-close,
+  .quick-share-all-close,
+  .toast-close,
+  .lightbox-close,
+  .audio-close,
+  .pdf-close-btn,
+  .welcome-close,
+  .tab-close,
+  .nav-tab-close,
+  .tab-overview-close,
+  :has(> div > [id="query-advanced-title"]) > button
+) {
+  width: var(--mt-close-size, 48px);
+  height: var(--mt-close-size, 48px);
+  min-width: var(--mt-close-size, 48px);
+  min-height: var(--mt-close-size, 48px);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border: 4px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  background-clip: padding-box;
+  box-sizing: border-box;
+  box-shadow: none;
+  color: var(--mt-close-fg, var(--md-on-surface-variant));
+  background-color: var(--mt-close-bg, transparent);
+  font-size: 0 !important; /* hides the word or glyph Tine puts there */
+  line-height: 0;
+  letter-spacing: 0;
+  opacity: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(
+  .sidebar-close, .rs-close, .settings-close, .comment-popup-close,
+  .quick-share-all-close, .toast-close, .lightbox-close, .audio-close,
+  .pdf-close-btn, .welcome-close, .tab-close, .nav-tab-close, .tab-overview-close,
+  :has(> div > [id="query-advanced-title"]) > button
+)::before {
+  content: "";
+  width: var(--mt-close-icon, 24px);
+  height: var(--mt-close-icon, 24px);
+  flex: 0 0 var(--mt-close-icon, 24px);
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Buttons that carry their own svg icon: the svg gives way to the ✕ above. */
+:is(.sidebar-close, .lightbox-close, .audio-close, .pdf-close-btn, .welcome-close, .toast-close, .comment-popup-close) > svg { display: none; }
+:is(
+  .sidebar-close, .rs-close, .settings-close, .comment-popup-close,
+  .quick-share-all-close, .toast-close, .lightbox-close, .audio-close,
+  .pdf-close-btn, .welcome-close, .tab-close, .nav-tab-close, .tab-overview-close,
+  :has(> div > [id="query-advanced-title"]) > button
+):active { background-color: var(--md-state-press); }
+/* In rows: a 40px target with an 18px icon (the row itself is the target). */
+:is(.tab-close, .nav-tab-close, .tab-overview-close) { --mt-close-size: 40px; --mt-close-icon: 18px; }
+/* On the snackbar and over images the ✕ is light. */
+.toast-close { --mt-close-fg: var(--md-inverse-on-surface); }
+.lightbox-close { --mt-close-fg: #ffffff; --mt-close-bg: rgba(0, 0, 0, .4); }
+
+/* Drawer motion: Tine 0.10 slides the drawers in and out itself. */
+
+/* ── Date pickers (calendar and scheduled/deadline): M3 date picker ──────── */
+.date-picker {
+  padding: 12px 12px 8px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--md-surface-container-high);
+  box-shadow: var(--md-elev-3);
+  color: var(--md-on-surface);
+  font-family: var(--ls-font-family);
+  box-sizing: border-box;
+}
+/* Wide screens: room for seven 40px days (the bottom bar sets its own). */
+.calendar-jump-pop { width: min(328px, calc(100vw - 16px)); box-sizing: border-box; }
+.date-picker .dp-head { margin: 0 0 4px; }
+.date-picker .dp-title { font: 500 16px/24px var(--ls-font-family); color: var(--md-on-surface); }
+/* Month arrows: round 48px icon buttons with Material chevrons. */
+.date-picker .dp-nav {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  background-clip: padding-box;
+  box-sizing: border-box;
+  color: var(--md-on-surface-variant);
+  font-size: 0;
+}
+.date-picker .dp-nav::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.date-picker .dp-head .dp-nav:last-child::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.date-picker .dp-nav:hover { background-color: transparent; }
+.date-picker .dp-nav:active { background-color: var(--md-state-press); }
+/* Weekdays and days: 40px round days in a 7-column grid, 2px between rows. */
+.date-picker .dp-grid { gap: 2px 0; justify-items: center; }
+.date-picker .dp-dow { margin: 0 0 2px; }
+.date-picker .dp-dowcell {
+  padding: 0;
+  height: 32px;
+  line-height: 32px;
+  color: var(--md-on-surface);
+  font: 400 14px/32px var(--ls-font-family);
+}
+.date-picker .dp-cell {
+  width: 40px;
+  height: 40px;
+  aspect-ratio: auto;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font: 400 14px/20px var(--ls-font-family);
+  -webkit-tap-highlight-color: transparent;
+}
+.date-picker .dp-cell.has-content { color: var(--md-on-surface); font-weight: 500; }
+.date-picker .dp-cell.has-content::after { bottom: 4px; background: var(--md-primary); }
+/* Touch screens keep :hover after a tap; only the press shows. */
+.date-picker .dp-cell:hover { background: transparent; }
+.date-picker .dp-cell:active { background: var(--md-state-press); }
+.date-picker .dp-cell.today {
+  color: var(--md-primary);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--md-primary);
+}
+.date-picker .dp-cell.selected {
+  background: var(--md-accent-bg);
+  color: var(--md-on-accent-bg);
+  box-shadow: none;
+}
+.date-picker .dp-cell.selected::after { background: var(--md-on-accent-bg); }
+/* Footer: "Today", "Clear" and the rest as M3 text buttons, at the end. */
+.date-picker .dp-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+/* The scheduled/deadline picker groups Clear (start) and Done (end). */
+.date-picker .dp-foot:has(.dialog-actions-aux) { justify-content: space-between; }
+.date-picker .dp-foot :is(.dialog-actions-aux, .dialog-actions-main) { flex: 0 0 auto; }
+.date-picker :is(.dp-today, .dp-btn) {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--md-primary);
+  font: 500 14px/20px var(--ls-font-family);
+  letter-spacing: .1px;
+}
+.date-picker :is(.dp-today, .dp-btn):active { background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
+
+/* ── Menus ─────────────────────────────────────────────────────────────── */
+:is(.ctx-menu, .topbar-overflow-menu, .workspace-menu, .workspace-quick-menu, .help-menu, .rs-actions-menu) {
+  border: 0;
+  background: var(--md-surface-container);
+  box-shadow: var(--md-elev-2);
+}
+:is(.ctx-menu .ctx-item, .topbar-overflow-menu button, .workspace-quick-row, .workspace-new-btn, .help-menu button) {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  color: var(--md-on-surface);
+  font: 400 16px/24px var(--ls-font-family);
+}
+:is(.ctx-menu .ctx-item, .topbar-overflow-menu button, .workspace-quick-row, .workspace-new-btn, .help-menu button):active {
+  background: var(--md-state-press);
+}
+.topbar-overflow-menu button:disabled { color: color-mix(in srgb, var(--md-on-surface) 38%, transparent); }
+.ctx-item.danger { color: var(--md-error); }
+/* Touch screens keep :hover after a tap (Tine greys the row): only the press shows. */
+.ctx-menu .ctx-item:hover:not(:active) { background: transparent; }
+/* The graph you're in: bold with the accent's check at the end. */
+.graph-switch-row.active { font-weight: 600; color: var(--md-on-surface); }
+.graph-switch-row.active::after {
+  content: "";
+  width: 24px;
+  height: 24px;
+  margin-inline-start: auto;
+  flex: 0 0 24px;
+  background: var(--md-primary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.graph-switch .graph-switch-menu { inset-inline-start: 0; inset-inline-end: 0; }
+.topbar-overflow-sep { margin: 8px 0; background: var(--md-outline-variant); }
+
+/* ── Search (M3 search view) ──────────────────────────────────────────── */
+.switcher {
+  max-width: none;
+  border: 0;
+}
+.switcher-input {
+  color: var(--md-on-surface);
+}
+.switcher-input::placeholder { color: var(--md-on-surface-variant); }
+.switcher-results { padding: 8px 0; }
+.switcher-row { min-height: 56px; padding: 8px 24px; border-radius: 0; }
+.switcher-row.active,
+.switcher-row:active { background: var(--md-state-press); }
+.switcher-group-header {
+  padding: 12px 24px 4px;
+  color: var(--md-primary);
+  font: 500 14px/20px var(--ls-font-family);
+  letter-spacing: .1px;
+  text-transform: none;
+}
+.switcher-count { color: var(--md-on-surface-variant); font-weight: 400; }
+.switcher-kind {
+  border-radius: 8px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font: 500 12px/16px var(--ls-font-family);
+  padding: 2px 8px;
+}
+.switcher-name { font: 400 16px/24px var(--ls-font-family); }
+/* The hint bar (↑↓ navigate, ↵ open, ⌘⇧P commands, Search syntax, Open
+   search tab) describes a keyboard; on a phone it only takes room. */
+.switcher-footer { display: none; }
+/* Nothing typed and nothing recent: just the field, no empty band below it. */
+.switcher:not(:has(.switcher-row)) .switcher-results { display: none; }
+
+/* ── Dialogs and Settings ─────────────────────────────────────────────── */
+.modal-overlay { background: rgba(0, 0, 0, .32); }
+.settings-modal {
+  border: 0;
+  border-radius: 28px;
+  background: var(--md-surface-container-high);
+  box-shadow: var(--md-elev-3);
+}
+/* Phone (Tine's own category list, 0.10): a full-screen dialog on the
+   surface, with an M3 top app bar (Back, title, ✕) and the categories as
+   56px list rows. */
+.modal-overlay.settings-phone { background: var(--md-surface); }
+.settings-phone .settings-modal { background: var(--md-surface); }
+.settings-phone .settings-pane-head {
+  gap: 4px 8px;
+  padding: 8px 4px 8px 16px;
+  align-items: center;
+}
+.settings-phone .settings-pane-head:has(.settings-back) { padding-left: 4px; }
+.settings-phone .settings-pane-title { font: 400 22px/28px var(--ls-font-family); color: var(--md-on-surface); }
+.settings-phone .settings-search-input { margin: 4px 12px 0 0; width: calc(100% - 12px); }
+.settings-phone .settings-pane-head:has(.settings-back) .settings-search-input { margin-left: 12px; width: calc(100% - 24px); }
+.settings-phone .settings-nav {
+  background: var(--md-surface);
+}
+.settings-phone .settings-nav-item {
+  display: flex;
+  align-items: center;
+  border: 0;
+  color: var(--md-on-surface);
+  font: 400 16px/24px var(--ls-font-family);
+}
+.settings-phone .settings-nav-item::after {
+  margin-inline-start: auto;
+  color: var(--md-on-surface-variant);
+  font-size: 22px;
+  line-height: 1;
+}
+/* Back as the same round icon button as ✕, with Material's arrow. */
+.settings-pane-head .settings-back.icon-btn {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  background-clip: padding-box;
+  box-sizing: border-box;
+  color: var(--md-on-surface-variant);
+  font-size: 0;
+}
+.settings-pane-head .settings-back.icon-btn::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.settings-pane-head .settings-back.icon-btn:active { background-color: var(--md-state-press); }
+.settings-pane-head {
+  min-height: 64px;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 0;
+  font: 400 22px/28px var(--ls-font-family);
+  color: var(--md-on-surface);
+}
+.settings-pane-head .icon-btn {
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--md-on-surface-variant);
+}
+.settings-search-input {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  font: 400 16px/24px var(--ls-font-family);
+}
+.settings-search-input::placeholder { color: var(--md-on-surface-variant); }
+
+/* Settings tabs as M3 filter chips (wider screens). */
+.modal-overlay:not(.settings-phone) .settings-nav {
+  gap: 8px;
+  padding: 8px 16px;
+  border-color: var(--md-outline-variant);
+  background: var(--md-surface);
+}
+.modal-overlay:not(.settings-phone) .settings-nav-item {
+  min-height: 32px;
+  padding: 0 16px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  color: var(--md-on-surface-variant);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.modal-overlay:not(.settings-phone) .settings-nav-item:active { background: var(--md-state-press); }
+.modal-overlay:not(.settings-phone) .settings-nav-item.active {
+  border-color: transparent;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-weight: 500;
+}
+.settings-section {
+  color: var(--md-primary);
+  font: 500 14px/20px var(--ls-font-family);
+  letter-spacing: .1px;
+  text-transform: none;
+}
+.settings-label { color: var(--md-on-surface); font: 400 16px/24px var(--ls-font-family); }
+.settings-hint { color: var(--md-on-surface-variant); font: 400 14px/20px var(--ls-font-family); }
+.settings-row,
+.settings-field { border-color: var(--md-outline-variant); }
+
+/* Buttons: M3 outlined buttons; selects: outlined fields. */
+.settings-btn,
+.btn-secondary {
+  min-height: 40px;
+  padding: 0 24px;
+  border: 1px solid var(--md-outline);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--md-primary);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.settings-btn:active,
+.btn-secondary:active { background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
+.settings-select,
+.settings-input,
+.settings-num {
+  min-height: 40px;
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: 400 16px/24px var(--ls-font-family);
+}
+
+/* Switches: M3 switch (52×32 track, 16px thumb off, 24px on). */
+.settings-toggle {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--md-outline);
+  border-radius: 16px;
+  background: var(--md-surface-container-highest);
+  box-sizing: border-box;
+  transition: background-color 200ms var(--md-ease), border-color 200ms var(--md-ease);
+}
+.settings-toggle-knob {
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  background: var(--md-outline);
+  transition: transform 200ms var(--md-ease), width 200ms var(--md-ease), height 200ms var(--md-ease), margin 200ms var(--md-ease);
+}
+.settings-toggle.on {
+  border-color: var(--md-accent-bg);
+  background: var(--md-accent-bg);
+}
+.settings-toggle.on .settings-toggle-knob {
+  width: 24px;
+  height: 24px;
+  margin-left: 2px;
+  background: #ffffff;
+  transform: translateX(20px);
+}
+
+/* Light/dark/system picker as an M3 segmented button. */
+.theme-switch {
+  border: 1px solid var(--md-outline);
+  border-radius: 20px;
+  background: transparent;
+  overflow: hidden;
+}
+.theme-switch .theme-opt { min-height: 40px; color: var(--md-on-surface); }
+.theme-switch .theme-opt[aria-checked="true"] {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.theme-switch .theme-knob { display: none; }
+
+/* Theme gallery cards: M3 outlined cards. */
+.theme-gallery-card {
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 12px;
+  background: var(--md-surface-container-low);
+  overflow: hidden;
+}
+.theme-gallery-card.selected { border: 2px solid var(--md-accent-bg); }
+.theme-gallery-badge {
+  border-radius: 8px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+/* ── Editing toolbar (above the keyboard): M3 bottom app bar ─────────── */
+.mobile-keyboard-toolbar {
+  padding: 4px;
+  border: 0;
+  background: var(--md-surface-container);
+  box-shadow: none;
+}
+.mobile-keyboard-toolbar-btn,
+.mobile-keyboard-toolbar-nav .icon-btn {
+  min-width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+}
+.mobile-keyboard-toolbar-btn:active,
+.mobile-keyboard-toolbar-nav .icon-btn:active { background: var(--md-state-press); }
+.mobile-keyboard-toolbar-btn svg { width: 24px; height: 24px; }
+.mobile-keyboard-toolbar-hide {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  border-radius: 16px;
+}
+
+/* ── Touch targets ────────────────────────────────────────────────────── */
+/* M3 chips are 32px tall but take taps over 48px: an invisible band above and below. */
+:is(.carry-btn, .workspace-switcher-btn, .settings-nav-item) { position: relative; }
+:is(.carry-btn, .workspace-switcher-btn, .settings-nav-item)::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+.today-sections-customize { min-height: 40px; }
+.settings-pane-head .icon-btn { flex: none; }
+
+/* ── Snackbar and the Help button ─────────────────────────────────────── */
+.toast {
+  min-height: 48px;
+  padding: 14px 16px;
+  align-items: center;
+  border-radius: 4px;
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  font: 400 14px/20px var(--ls-font-family);
+  box-shadow: var(--md-elev-3);
+}
+.toast-action {
+  padding: 0 12px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--md-inverse-primary);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.toast-close { margin: -14px -12px -14px 0; }
+
+/* The floating "?" button is hidden: it sat over the page above the bottom bar.
+   Help stays in Settings → Help & diagnostics. */
+.help-corner { display: none; }
+
+/* "?" as an M3 small FAB (kept for when the rule above is removed). */
+.help-corner-btn {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  box-shadow: var(--md-elev-2);
+  font: 500 18px/1 var(--ls-font-family);
+}
+
+/* ── Round 7 (2026-12-16) ─────────────────────────────────────────────── */
+
+/* Faster opening. Tine slides a drawer in with a 300ms script animation on
+   `transform` (the scrim fades in over 400ms). An !important `transform`
+   outranks that animation; the slide is then done on `translate`, which Tine
+   doesn't touch. The two sheets further down set their own times (250ms in,
+   200ms out). While a finger drags a drawer Tine moves it with an inline
+   style, and these rules step aside ([style*=…]). */
+.app-container[data-mobile-drawer-mode="true"] [data-mobile-drawer-panel][data-drawer-motion="open"]:not([style*="transform"]) {
+  transform: none !important;
+  translate: 0;
+  transition: translate 220ms cubic-bezier(.05, .7, .1, 1);
+}
+.app-container[data-mobile-drawer-mode="true"] .mobile-drawer-scrim[data-drawer-motion="open"]:not([style*="opacity"]) {
+  opacity: 1 !important;
+  transition: background-color 220ms linear;
+}
+@starting-style {
+  .app-container[data-mobile-drawer-mode="true"] [data-mobile-drawer-panel="left"][data-drawer-motion="open"]:not([style*="transform"]) { translate: -100%; }
+  .app-container[data-mobile-drawer-mode="true"] .mobile-drawer-scrim[data-drawer-motion="open"]:not([style*="opacity"]) { background-color: transparent; }
+}
+
+/* "All pages" reads "Pages". */
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open { font-size: 0; }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open::after {
+  content: "Pages";
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Right drawer: no ✕ in its header (tap outside or swipe to close). The ✕
+   on each item inside it stays. */
+.app-container[data-mobile-drawer-mode="true"] .right-sidebar-header .rs-close { display: none; }
+
+/* Keyboard toolbar: only the editing actions. Sidebar, search, back and
+   forward are in the bottom row, which returns when the keyboard closes. */
+.mobile-keyboard-toolbar-nav { display: none !important; }
+
+/* Block highlights (Logseq's background-color property): a light tint with a
+   bar in the colour on the left, like a callout, instead of Tine's 45% wash,
+   which turns muddy on a dark page and dims coloured text. Tine sets the
+   colour inline; the attribute selectors pick each of Logseq's seven. */
+.block-content.has-bg {
+  --mt-hl: var(--mt-hl-yellow);
+  background: color-mix(in srgb, var(--mt-hl) var(--mt-hl-tint), transparent) !important;
+  box-shadow: inset 3px 0 0 var(--mt-hl);
+  border-radius: 4px 12px 12px 4px;
+  padding: 4px 10px 4px 12px;
+  margin: 2px 0 2px -8px;
+}
+.block-content.has-bg[style*="245, 163, 163"] { --mt-hl: var(--mt-hl-red); }
+.block-content.has-bg[style*="243, 176, 212"] { --mt-hl: var(--mt-hl-pink); }
+.block-content.has-bg[style*="166, 227, 180"] { --mt-hl: var(--mt-hl-green); }
+.block-content.has-bg[style*="168, 201, 240"] { --mt-hl: var(--mt-hl-blue); }
+.block-content.has-bg[style*="205, 180, 238"] { --mt-hl: var(--mt-hl-purple); }
+.block-content.has-bg[style*="211, 214, 218"] { --mt-hl: var(--mt-hl-gray); }
+/* Adwaita palette: the "3" shades on dark, the "4"/"5" shades on light. */
+:root {
+  --mt-hl-tint: 20%;
+  --mt-hl-yellow: #e5a50a; --mt-hl-red: #e01b24; --mt-hl-pink: #d6409f;
+  --mt-hl-green: #26a269; --mt-hl-blue: #1c71d8; --mt-hl-purple: #813d9c; --mt-hl-gray: #77767b;
+}
+:root[data-theme="dark"] {
+  --mt-hl-tint: 12%;
+  --mt-hl-yellow: #f6d32d; --mt-hl-red: #f66151; --mt-hl-pink: #f08fc4;
+  --mt-hl-green: #57e389; --mt-hl-blue: #62a0ea; --mt-hl-purple: #c061cb; --mt-hl-gray: #9a9996;
+}
+
+/* ── Audio: inline player ─────────────────────────────────────────────── */
+/* The player fills the line, and "Expand" becomes a round icon button next to
+   it (Tine's open-externally button only shows on hover, so it is hidden). */
+.media-embed-wrap.media-audio-wrap {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  margin: 4px 0;
+}
+.media-audio-wrap > .media-audio { flex: 1 1 0; min-width: 0; max-width: none; height: 48px; }
+.media-audio::-webkit-media-controls-enclosure { border-radius: 24px; background: var(--md-surface-container-high); }
+.media-audio::-webkit-media-controls-panel { background: transparent; }
+.media-audio-wrap .media-open-external { display: none; }
+.media-audio-widen {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  font-size: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.media-audio-widen::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.media-audio-widen:active { background: color-mix(in srgb, var(--md-on-surface) 14%, var(--md-surface-container-high)); }
+
+/* ── Audio: expanded player as a bottom sheet ─────────────────────────── */
+.audio-overlay {
+  align-items: flex-end;
+  padding: var(--overlay-inset-top) 0 0;
+  background: rgba(0, 0, 0, .32);
+}
+.audio-panel {
+  width: 100%;
+  max-width: 640px;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--md-surface-container-low, var(--md-sidebar));
+  box-shadow: var(--md-elev-2);
+  padding: 8px 16px calc(var(--overlay-inset-bottom, 0px) + 24px);
+  gap: 16px;
+}
+/* Drag handle, as on an M3 bottom sheet. */
+.audio-panel::before {
+  content: "";
+  align-self: center;
+  width: 32px;
+  height: 4px;
+  margin: 8px 0 0;
+  border-radius: 2px;
+  background: var(--md-outline);
+  opacity: .5;
+}
+.audio-head { padding-inline-start: 8px; }
+.audio-title {
+  color: var(--md-on-surface);
+  font: 500 16px/24px var(--ls-font-family);
+}
+.audio-wave {
+  height: 112px;
+  border-radius: 16px;
+  background: var(--md-surface-container-high);
+}
+/* Five round buttons in a row (back 15 · back 5 · play · forward 5 ·
+   forward 15), then the time and the speed on one line below. */
+.audio-controls {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: 12px 4px;
+}
+.audio-btn {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font-size: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.audio-btn:not(.audio-play):hover { background: transparent; } /* a tap leaves :hover behind */
+.audio-btn:active { background: var(--md-state-press); }
+.audio-btn:not(.audio-play)::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.audio-controls > .audio-btn:nth-child(4)::before,
+.audio-controls > .audio-btn:nth-child(5)::before { transform: scaleX(-1); }
+.audio-btn:not(.audio-play)::after { font: 500 11px/14px var(--ls-font-family); }
+.audio-controls > .audio-btn:nth-child(1)::after { content: "15"; }
+.audio-controls > .audio-btn:nth-child(2)::after { content: "5"; }
+.audio-controls > .audio-btn:nth-child(4)::after { content: "5"; }
+.audio-controls > .audio-btn:nth-child(5)::after { content: "15"; }
+.audio-btn.audio-play {
+  width: 72px;
+  height: 72px;
+  border-radius: 24px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font: 400 36px/1 "Mt Icons", var(--ls-font-family);
+  font-variant-emoji: text;
+}
+/* Tine writes ▶ and ⏸ as text, and Android draws ⏸ as a coloured emoji. This
+   tiny font holds just those two characters as Material icons. */
+@font-face {
+  font-family: "Mt Icons";
+  src: url("data:font/woff2;base64,d09GMk9UVE8AAAFkAAkAAAAAApQAAAEgAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAADXAGYAA8ATYCJAMIBAYFYAcgG/MBAI6U7irHIJ7GffN292DES3ClIoDGds2liqGoBCJ/8K4XIYO1We74HvzBXuUNkt9KKEgD0ANsC5q3iJKA0xuS07MQUl5hghFExL9h4Rop5nU0wr6x69xzvPsUht1EXkegRHwC26zP9C7OD4LIuqBFTEyBaynUtWR/cbzHOLrdVx4OnyA2enuZ595d5ptQ7uX6ULT+FvHBAJq+BqqeQpYj50Kn/xeDTueuQIAiGohGI9jckA/4YhBUl/r/D3zsPvA6BAAQQKD68LerO6zc6q/1N8BXTekxzbnw1/GqGdAoAASmat8gFvQImOhv2NwMGjAUIgAIfoAAoPDDD42YAIRQQn2onLyk9Fzq9zSwQA39TDPFPK0MMswiE/QyhwYAAAA=") format("woff2");
+  unicode-range: U+23F8, U+25B6;
+}
+.audio-btn.audio-play:active { filter: brightness(.92); }
+.audio-time {
+  grid-column: 1 / 4;
+  justify-self: start;
+  margin: 0;
+  padding-inline-start: 8px;
+  color: var(--md-on-surface-variant);
+  font: 400 14px/20px var(--ls-font-family);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+.audio-controls > .audio-rate {
+  grid-column: 4 / 6;
+  justify-self: end;
+  margin: 0;
+  width: auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 16px;
+  text-align: center;
+  text-align-last: center;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 20px;
+  background-color: transparent;
+  color: var(--md-on-surface);
+  font: 500 14px/20px var(--ls-font-family);
+}
+
+/* ── Photo viewer ─────────────────────────────────────────────────────── */
+/* Count, Copy and ✕ on one 48px line along the top; Copy is a round icon. */
+.lightbox-overlay { background: rgba(0, 0, 0, calc(.92 * var(--lightbox-dim, 1))); }
+.lightbox-overlay > img.lightbox-img { border-radius: 0; box-shadow: none; max-width: 100vw; }
+.lightbox-count {
+  top: calc(var(--overlay-inset-top, 0px) + 8px);
+  inset-inline-start: 16px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  font: 500 14px/20px var(--ls-font-family);
+  opacity: 1;
+}
+.lightbox-overlay .lightbox-close { top: calc(var(--overlay-inset-top, 0px) + 8px); inset-inline-end: 8px; backdrop-filter: none; }
+.lightbox-copy {
+  top: calc(var(--overlay-inset-top, 0px) + 8px);
+  inset-inline-end: 60px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .4);
+  backdrop-filter: none;
+  font-size: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lightbox-copy::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ── Snackbars while typing ───────────────────────────────────────────── */
+/* Full width over the page, as M3 snackbars on a phone; while the keyboard
+   is up they sit above the editing toolbar instead of on top of it
+   ("Recording… tap the mic again to stop"). */
+.app-container[data-mobile-drawer-mode="true"] .toast-stack {
+  inset-inline: calc(var(--overlay-inset-left, 0px) + 8px) calc(var(--overlay-inset-right, 0px) + 8px);
+}
+.app-container[data-mobile-drawer-mode="true"] .toast-stack .toast { max-width: none; }
+:root[data-mobile-editing-dock] .app-container .toast-stack { bottom: var(--mobile-kb-toolbar-lift, 64px); }
+
+/* ── Bottom row: Material navigation bar items ────────────────────────── */
+/* Icons at the full 24dp (Tine pins them to 18px through flex) with 2px
+   strokes, the weight of Material Symbols. Pressed and active items show
+   the 56x32dp pill behind the icon instead of a full-width highlight. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn, .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"])) {
+  isolation: isolate;
+  background: transparent !important;
+}
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn { position: relative; } /* the pinned top-bar buttons are already fixed */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn, .topbar .topbar-right > [data-toolbar-action]) svg {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+}
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn, .topbar .topbar-right > [data-toolbar-action]) svg :is(path, line, rect, circle, polyline, polygon, ellipse) { stroke-width: 2px; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn, .topbar .topbar-right > [data-toolbar-action])::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 32px;
+  border-radius: 16px;
+  translate: -50% -50%;
+  background: transparent;
+  transition: background-color 150ms var(--md-ease);
+}
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn, .topbar .topbar-right > [data-toolbar-action]):active::before { background: var(--md-state-press); }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn, .topbar .topbar-right > [data-toolbar-action]).active::before { background: var(--md-secondary-container); }
+
+/* ══ Material 3 Expressive ══════════════════════════════════════════════ */
+
+/* Navigation bar: four items with labels, 64dp tall (the Expressive
+   "flexible" bar). Each item is the 56x32dp pill around the icon with a
+   12sp label under it. Search leaves the row and becomes the FAB. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar):not([data-mobile-editing-dock]) { --mobile-navigation-height: 64px; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) { --mt-slot: calc((100vw - var(--system-inset-left) - var(--system-inset-right) - 16px) / 4); }
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar { padding: 2px 8px 4px; }
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .navigation-actions { grid-template-columns: repeat(4, 1fr); }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"]) { bottom: calc(var(--system-inset-bottom) + 4px); }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn:not([data-search-trigger]), .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"])) {
+  height: 56px;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 0;
+}
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn:not([data-search-trigger]), .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"])) svg { margin: 4px 0; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn:not([data-search-trigger]), .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"]))::before { top: 2px; translate: -50% 0; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn:not([data-search-trigger]), .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"]))::after {
+  font: 500 12px/16px var(--ls-font-family);
+  letter-spacing: .5px;
+  color: var(--md-on-surface-variant);
+  white-space: nowrap;
+}
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn:not([data-search-trigger]), .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"])).active { color: var(--md-on-secondary-container); }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) :is(.mobile-navigation-toolbar .icon-btn:not([data-search-trigger]), .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"])).active::after { color: var(--md-on-surface); font-weight: 600; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="journals"]::after { content: "Journals"; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="calendar"]::after { content: "Calendar"; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="right-sidebar"]::after { content: "Panel"; }
+
+/* Search as the FAB: 56dp, 16dp corners, primary container, above the bar
+   at the right. It goes with the bar while the keyboard is up. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .mobile-navigation-toolbar .icon-btn[data-search-trigger] {
+  position: fixed;
+  z-index: 60;
+  right: calc(var(--system-inset-right) + 16px);
+  bottom: calc(var(--system-inset-bottom) + var(--mobile-navigation-height) + 16px);
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 16px;
+  background: var(--md-primary-container) !important;
+  color: var(--md-on-primary-container);
+  box-shadow: var(--md-elev-3);
+}
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn[data-search-trigger]::before { display: none; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .mobile-navigation-toolbar .icon-btn[data-search-trigger]:active { border-radius: 28px; filter: brightness(.94); }
+/* Tine's .nav-icon colour would leave the icon pale on the accent. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .mobile-navigation-toolbar .icon-btn[data-search-trigger] svg { color: inherit; }
+/* The FAB isn't under the drawers' scrim (another stacking layer), so it
+   fades out while a drawer is open. */
+/* The same while the calendar popup is open (it would cover its "Today"). */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):is(:has(.mobile-drawer-scrim[data-drawer-motion="open"]), :has(.dp-overlay)) .mobile-navigation-toolbar .icon-btn[data-search-trigger] { opacity: 0; pointer-events: none; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .mobile-navigation-toolbar .icon-btn[data-search-trigger] { transition: border-radius 150ms var(--md-ease), opacity 150ms linear; }
+/* Snackbars rise above the FAB. */
+.app-container:where([data-mobile-drawer-mode="true"]):has(.mobile-navigation-toolbar) .toast-stack { bottom: calc(var(--overlay-inset-bottom) + var(--mobile-navigation-height) + 88px); }
+
+/* Search view: full screen, as on an Android phone. The field is the top
+   bar, with a back arrow (it is the overlay's own corner, so a tap closes
+   search the way a tap outside the card did). */
+.switcher-overlay {
+  padding: var(--overlay-inset-top, 0px) 0 0;
+  align-items: stretch;
+  background: var(--md-surface);
+}
+.switcher {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  background: var(--md-surface);
+  box-shadow: none;
+}
+.switcher-input {
+  flex: none;
+  height: 72px;
+  padding: 0 24px 0 64px;
+  border-bottom: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-high);
+  font: 400 16px/24px var(--ls-font-family);
+}
+.switcher:not(:has(.switcher-row)) .switcher-input { border-bottom: 1px solid var(--md-outline-variant); }
+.switcher-results { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+.switcher-overlay::before {
+  content: "";
+  position: fixed;
+  z-index: 1;
+  top: calc(var(--overlay-inset-top, 0px) + 12px);
+  left: 8px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--md-on-surface-variant);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+}
+
+/* Settings: the category list as one rounded group, rows split by 2dp gaps
+   (Android 16's settings look). */
+.settings-phone .settings-nav { gap: 2px; padding: 8px 16px 16px; }
+.settings-phone .settings-nav-item {
+  min-height: 64px;
+  padding: 0 20px;
+  border-radius: 4px;
+  background: var(--md-surface-container-high);
+}
+.settings-phone .settings-nav-item:not(.settings-nav-item ~ .settings-nav-item) { border-radius: 24px 24px 4px 4px; }
+.settings-phone .settings-nav-item:not(:has(~ .settings-nav-item)) { border-radius: 4px 4px 24px 24px; }
+.settings-phone .settings-nav-item:active { background: color-mix(in srgb, var(--md-on-surface) 12%, var(--md-surface-container-high)); }
+
+/* Shapes: fully round chips, rounder menus with rounded rows. */
+.carry-btn { border-radius: 16px; padding: 0 12px; }
+:is(.ctx-menu, .topbar-overflow-menu, .workspace-menu, .workspace-quick-menu, .help-menu, .rs-actions-menu) { border-radius: 16px; padding: 4px; }
+:is(.ctx-menu .ctx-item, .topbar-overflow-menu button, .workspace-quick-row, .workspace-new-btn, .help-menu button) { border-radius: 12px; }
+
+/* ── Expandable sheets ─────────────────────────────────────────────────── */
+/* Both sheets grow to the full screen. Tine's panel element is stretched from
+   the status bar to the bottom and scrolls as a whole; it is see-through and
+   starts with an empty spacer (::before), so its content begins part-way down.
+   Dragging or scrolling up first pulls the sheet over the screen, then scrolls
+   its content; down again shrinks it. The header sticks to the top. Taps on
+   the spacer fall through to the scrim (pointer-events) and close the sheet. */
+.app-container[data-mobile-drawer-mode="true"] :is(.left-sidebar.left-sidebar, .right-sidebar.right-sidebar) {
+  --mt-sheet-gap: calc(38vh - var(--system-inset-top, 0px));
+  top: var(--system-inset-top, 0px) !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  inset-inline: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  flex: none !important;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+.app-container[data-mobile-drawer-mode="true"] .left-sidebar.left-sidebar { --mt-sheet-gap: calc(25vh - var(--system-inset-top, 0px)); }
+.app-container[data-mobile-drawer-mode="true"] :is(.left-sidebar, .right-sidebar) > * { pointer-events: auto; }
+.app-container[data-mobile-drawer-mode="true"] :is(.left-sidebar, .right-sidebar)::before {
+  content: "";
+  order: -2;
+  flex: 0 0 var(--mt-sheet-gap);
+}
+/* The round corners flatten as the sheet reaches the top, so content
+   scrolling under the header can't show through them. */
+@keyframes mt-sheet-corners { to { border-radius: 0; } }
+.app-container[data-mobile-drawer-mode="true"] :is(.left-sidebar-inner > .sidebar-header, .right-sidebar-header) {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 28px 28px 0 0;
+  background: var(--md-surface-container-low);
+  animation: mt-sheet-corners linear both;
+  animation-timeline: scroll(nearest);
+  animation-range: calc(var(--mt-sheet-gap) - 28px) var(--mt-sheet-gap);
+}
+.app-container[data-mobile-drawer-mode="true"] :is(.left-sidebar-inner > .sidebar-header, .right-sidebar-header)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 50%;
+  width: 32px;
+  height: 4px;
+  margin-left: -16px;
+  border-radius: 2px;
+  background: var(--md-outline);
+  opacity: .6;
+}
+
+/* ── Left drawer as the menu sheet (Expressive) ────────────────────────── */
+/* No left panel any more: the bar's last item (≡ "Menu") opens
+   Tine's drawer as a bottom sheet like the right panel. Header row: graph
+   picker (its menu opens downward) and the Settings gear. Body: Favorites,
+   Recent, Pages. Hidden: Journals (in the bar), open tabs, Namespaces,
+   New page (search creates pages), workspaces, the close button. */
+/* As high as its content (at least 340px, so the graph menu fits), up to 75%
+   of the screen; longer content expands it. */
+.app-container[data-mobile-drawer-mode="true"] .left-sidebar::before { flex-grow: 1; }
+.app-container[data-mobile-drawer-mode="true"] .left-sidebar .left-sidebar-scroll {
+  flex: 0 0 auto;
+  min-height: 340px;
+  height: auto;
+  overflow: visible;
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--md-surface-container-low);
+}
+.app-container[data-mobile-drawer-mode="true"] .left-sidebar-inner { padding: 0 12px calc(8px + var(--system-inset-bottom, 0px)); }
+.app-container[data-mobile-drawer-mode="true"] .left-sidebar-inner > .sidebar-header { height: 76px; margin: 0 -12px; }
+.app-container[data-mobile-drawer-mode="true"] :is(.workspace-sidebar-header, .sidebar-close, .new-page-btn, .sidebar-footer, .sidebar-resizer),
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > .nav-item.nav-first-level,
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > [data-sidebar-section="tabs"],
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > .nav-section:has(> .nav-all-pages-open) ~ .nav-section { display: none !important; }
+/* Header row: graph picker left, gear right (the gear sticks to the top on its own). */
+.app-container[data-mobile-drawer-mode="true"] .sidebar-graph-row { top: 20px; bottom: auto; left: 12px; right: 68px; }
+.app-container[data-mobile-drawer-mode="true"] .sidebar-graph-row .graph-switch { flex: 0 1 auto; }
+.app-container[data-mobile-drawer-mode="true"] .graph-switch-btn {
+  width: auto;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0 12px 0 16px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 20px;
+  color: var(--md-on-surface);
+}
+.app-container[data-mobile-drawer-mode="true"] .graph-switch-caret { transform: none; }
+.app-container[data-mobile-drawer-mode="true"] .graph-switch .graph-switch-menu { top: calc(100% + 4px); bottom: auto; }
+.app-container[data-mobile-drawer-mode="true"] .mobile-drawer-settings {
+  position: sticky;
+  z-index: 4;
+  order: -1;
+  top: 20px;
+  margin: 20px 12px -68px 0;
+}
+/* Sections: a hairline between them, none above the first one shown. */
+.app-container[data-mobile-drawer-mode="true"] .nav-contents { display: flex; flex-direction: column; gap: 0; }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > .nav-section { margin: 0; padding-top: 0; border-top: 0; }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > .nav-section:not([data-sidebar-section]) ~ .nav-section { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--md-outline-variant); }
+/* Pages: a plain row like the others. */
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > .nav-section:has(> .nav-all-pages-open) { display: block; }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open.nav-all-pages-open {
+  min-height: 48px;
+  height: auto;
+  width: 100%;
+  margin: 0;
+  padding: 0 16px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+}
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open::before { margin-inline-end: 16px; }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open::after { font: 500 14px/20px var(--ls-font-family); }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open.nav-all-pages-open.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents .nav-all-pages-open.active::before { color: inherit; background-color: currentColor; }
+/* Pages always stays in view: Recent shows the last 10 (without Tine's count, which
+   counts all), and the row sticks to the bottom edge while the rest scrolls. */
+.app-container[data-mobile-drawer-mode="true"] #sidebar-recent-list > :nth-child(n + 11),
+.app-container[data-mobile-drawer-mode="true"] .nav-section-header[data-sidebar-section="recent"] .nav-section-count { display: none; }
+.app-container[data-mobile-drawer-mode="true"] .left-sidebar-inner { padding-bottom: 0; }
+.app-container[data-mobile-drawer-mode="true"] .nav-contents > .nav-section:has(> .nav-all-pages-open) {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-bottom: calc(8px + var(--system-inset-bottom, 0px));
+  background: var(--md-surface-container-low);
+}
+/* Rises from the bottom, drops when it closes (as the right sheet). */
+.app-container.app-container[data-mobile-drawer-mode="true"] [data-mobile-drawer-panel="left"][data-drawer-motion="open"]:not([style*="transform"]) { transition: translate 250ms cubic-bezier(.05, .7, .1, 1); }
+.app-container.app-container[data-mobile-drawer-mode="true"] [data-mobile-drawer-panel="left"][data-drawer-motion="closing"]:not([style*="transform"]) {
+  transform: none !important;
+  translate: 0 100%;
+  transition: translate 200ms cubic-bezier(.3, 0, .8, .15);
+}
+@starting-style {
+  .app-container.app-container[data-mobile-drawer-mode="true"] [data-mobile-drawer-panel="left"][data-drawer-motion="open"]:not([style*="transform"]) { translate: 0 75vh; }
+}
+/* The bar item: ≡ "Menu", at the right end of the bar (Journals, Calendar,
+   Panel move one slot left). */
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn[title^="Toggle sidebar"]::after { content: "Menu"; }
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn[title^="Toggle sidebar"] svg > * { display: none; }
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn[title^="Toggle sidebar"] svg {
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+:where(.app-container[data-mobile-drawer-mode="true"]) .mobile-navigation-toolbar .icon-btn[title^="Toggle sidebar"] { grid-column: 4; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="journals"] { left: calc(var(--system-inset-left) + 8px); }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="calendar"] { left: calc(var(--system-inset-left) + 8px + var(--mt-slot)); }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="right-sidebar"] { left: calc(var(--system-inset-left) + 8px + 2 * var(--mt-slot)); }
+/* The Favorites heading gets a star (the sheet is a menu with sections). */
+.app-container[data-mobile-drawer-mode="true"] .nav-section-header[data-sidebar-section="favorites"] .nav-toggle-caret { order: -1; }
+.app-container[data-mobile-drawer-mode="true"] .nav-section-header[data-sidebar-section="favorites"]::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin-inline-end: -4px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ── Right panel as a bottom sheet (Expressive) ───────────────────────── */
+/* Opens at 62% of the screen, then expands (see above). It rises when it
+   opens and drops when it closes (on `translate`, as with the drawers: Tine's
+   own sideways script animation is held off with an !important transform). A
+   sideways swipe still closes it: while the finger moves it follows sideways,
+   then it drops. The body is at least a screen high, so the sheet can always
+   be pulled up fully. */
+.app-container[data-mobile-drawer-mode="true"] .right-sidebar-body {
+  flex: 1 0 auto;
+  min-height: calc(100% - 52px);
+  box-sizing: border-box;
+  padding-bottom: calc(8px + var(--system-inset-bottom, 0px));
+  background: var(--md-surface-container-low);
+}
+.app-container[data-mobile-drawer-mode="true"] [data-mobile-drawer-panel="right"][data-drawer-motion="open"]:not([style*="transform"]) { transition: translate 250ms cubic-bezier(.05, .7, .1, 1); }
+.app-container[data-mobile-drawer-mode="true"] [data-mobile-drawer-panel="right"][data-drawer-motion="closing"]:not([style*="transform"]) {
+  transform: none !important;
+  translate: 0 100%;
+  transition: translate 200ms cubic-bezier(.3, 0, .8, .15);
+}
+@starting-style {
+  .app-container[data-mobile-drawer-mode="true"] [data-mobile-drawer-panel="right"][data-drawer-motion="open"]:not([style*="transform"]) { translate: 0 62vh; }
+}
+
+/* The panel sheet shows only its content: no "Sidebar" title; the ⋯ menu
+   (actions for its items) stays at the right of the handle row. */
+.app-container[data-mobile-drawer-mode="true"] .right-sidebar-header {
+  height: 52px;
+  min-height: 0;
+  padding: 4px 8px 0;
+  justify-content: flex-end;
+}
+.app-container[data-mobile-drawer-mode="true"] .right-sidebar-header > span { display: none; }
+/* Panel button: a "bottom panel" icon (a frame with a filled lower part),
+   since the panel now opens as a sheet from the bottom. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="right-sidebar"] svg > * { display: none; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="right-sidebar"] svg {
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v8h14V5z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v8h14V5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ── All pages: M3 search bar, button group and a two-line list ───────────────── */
+/* Tine draws only the rows on screen and counts on 32px per row, so a taller row
+   would break scrolling. `zoom` enlarges the whole list instead (32 × 1.75 = 56px)
+   and Tine's sums still hold; sizes inside are divided by it. */
+.all-pages { padding: 16px 4px 0; }
+.all-pages-controls { position: relative; margin: 12px 0 0; font: 400 14px/20px var(--ls-font-family); color: var(--md-on-surface-variant); }
+.all-pages-filter {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 16px 0 48px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-surface-container-high) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238b8b8f'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E") 12px center / 24px no-repeat;
+  color: var(--md-on-surface);
+  font: 400 16px/24px var(--ls-font-family);
+}
+.all-pages-filter::placeholder { color: var(--md-on-surface-variant); }
+.all-pages-filter:focus { outline: 2px solid var(--md-primary); outline-offset: -2px; }
+/* The column headings as an M3 Expressive connected button group: 40px high, 2px
+   apart, full outer and 8px inner corners; the chosen one is a full pill, and the
+   pressed one's inner corners tighten. The sort arrow stays Tine's, drawn by a
+   font (below). */
+.all-pages-col {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  overflow: visible;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  font: 500 14px/20px "Mt Sort", var(--ls-font-family);
+  letter-spacing: .1px;
+  text-transform: none;
+  white-space: pre;
+  transition: border-radius 200ms var(--md-ease), background-color 200ms var(--md-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+/* The first one sorts by name: "Name" instead of Tine's "Page" (its arrow is part
+   of the hidden text, so it's written here too). */
+.all-pages-col:first-child { font-size: 0; }
+.all-pages-col:first-child::before { content: "Name"; font-size: 14px; }
+.all-pages-col[aria-sort="ascending"]:first-child::before { content: "Name \25B4"; }
+.all-pages-col[aria-sort="descending"]:first-child::before { content: "Name \25BE"; }
+.all-pages-col::after { content: ""; position: absolute; inset: -4px 0; } /* 48px target */
+.all-pages-col:hover { color: var(--md-on-surface-variant); }
+.all-pages-col:first-child { border-start-start-radius: 20px; border-end-start-radius: 20px; }
+.all-pages-col:last-child { border-start-end-radius: 20px; border-end-end-radius: 20px; }
+@media (max-width: 640px) { /* a fourth one is hidden here, see below */
+  .all-pages-col { flex: 1 1 auto; }
+  .all-pages-col:nth-child(3) { border-start-end-radius: 20px; border-end-end-radius: 20px; }
+}
+.all-pages-col:active { border-radius: 4px; background-image: linear-gradient(var(--md-state-press) 0 0); }
+.all-pages-col:first-child:active { border-start-start-radius: 20px; border-end-start-radius: 20px; }
+.all-pages-col.all-pages-col:not([aria-sort="none"]) { border-radius: 20px; background-color: var(--md-accent-bg); color: var(--md-on-accent-bg); }
+/* "Show journals" is a filter, not a sort order: an M3 icon toggle with the bar's
+   Journals icon, apart at the end of that row. Off: a circle and the outlined icon;
+   on: a rounded square and the filled one. The page count moves up to the title's line. */
+.all-pages-journals {
+  --mt-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5zM8 9h6M8 12.5h6M17 5h3v14a2 2 0 0 1-2 2 1 1 0 0 1-1-1V5z'/%3E%3C/svg%3E");
+  position: absolute;
+  inset: calc(100% + 16px) 0 auto auto;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  font-size: 0;
+  transition: border-radius 200ms var(--md-ease), background-color 200ms var(--md-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.all-pages-journals > input { position: absolute; inset: -4px; width: 48px; height: 48px; margin: 0; opacity: 0; }
+.all-pages-journals::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--mt-icon) center / contain no-repeat;
+          mask: var(--mt-icon) center / contain no-repeat;
+}
+.all-pages-journals:has(:checked) {
+  --mt-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M3.2 4.2H14a2.2 2.2 0 0 1 2.2 2.2v13.4H6A2.8 2.8 0 0 1 3.2 17zm3.9 4v1.7h5.8V8.2zm0 3.5v1.7h5.8v-1.7zM17.6 4.2h3.2V19a2.8 2.8 0 0 1-2.8 2.8c-.3 0-.4-.2-.4-.5z'/%3E%3C/svg%3E");
+  border-radius: 12px;
+  background-color: var(--md-accent-bg);
+  color: var(--md-on-accent-bg);
+}
+.all-pages-journals:active { border-radius: 8px; background-image: linear-gradient(var(--md-state-press) 0 0); }
+.all-pages-journals:has(:focus-visible) { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .all-pages-col, .all-pages-journals { transition: none; } }
+.all-pages > .page-title { margin: 0; line-height: 36px; }
+.all-pages-count { position: absolute; inset: auto 0 calc(100% + 12px) auto; line-height: 36px; }
+@media (max-width: 640px) { .all-pages-day-col { display: none; } } /* as in Tine: no room */
+.all-pages-head { display: flex; gap: 2px; margin: 16px 48px 12px 0; border: 0; }
+@font-face {
+  font-family: "Mt Sort";
+  src: url("data:font/woff2;base64,d09GMk9UVE8AAAFsAAkAAAAAAqQAAAEqAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAADX8GYAA8ATYCJAMIBAYFYAcgGwICII6U7p604Hl+v3nufx+1NtUmal3E2qJp6SMueiOzRiijMZXEIOGDf9vp+5uPdAAUSRegdxcmowSjQIPc0R6vGcVJ9G+foAsiYupc619cWUNE3LGBL587hgvXwbvPe+NBEzGY6Pr1JRDZEZSIntbwtfNr48v7e6Ax/B38Dho+XjN/Xk3fZ+/BhoaPftIMCA2882MffBPWx+0oFZVTDOg4klD1c0g/T79SSf8loKKEeGkrCvCjEMCPThZgREfQhoz/fyjLIl2RegQAEEDgtiD/a9BV8WpWKgpw39o/q7mx/zu1qT0DCg0AgaUyhFQS4pwTFQUA6AEF6BQhAAgmQADQMGFCIboFwYmzldbjOteSbtZeTf2eTtZIop9FVlijj3EmWWeOYVZQBA==") format("woff2");
+  unicode-range: U+25B4, U+25BE;
+}
+.all-pages-scroll {
+  --mt-z: 1.75;
+  zoom: 1.75;
+  margin-inline: calc(-8px / var(--mt-z));
+  box-sizing: border-box;
+  height: calc((100vh - 240px) / var(--mt-z));
+  min-height: calc(160px / var(--mt-z));
+  padding-bottom: calc(96px / var(--mt-z)); /* the last row clears the Search button */
+}
+.all-pages-row {
+  position: relative;
+  grid-template: "name name links" calc(24px / var(--mt-z)) "time day links" calc(16px / var(--mt-z)) / auto minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 0 calc(16px / var(--mt-z));
+  padding-inline: calc(8px / var(--mt-z));
+  border: 0;
+  border-radius: calc(12px / var(--mt-z));
+}
+.all-pages-row:has(> .all-pages-open:active) { background: var(--md-state-press); }
+.all-pages-open {
+  grid-area: name;
+  color: var(--md-on-surface);
+  font: 400 calc(16px / var(--mt-z)) / calc(24px / var(--mt-z)) var(--ls-font-family);
+  -webkit-tap-highlight-color: transparent;
+}
+.all-pages-open:hover { text-decoration: none; }
+.all-pages-open::after { content: ""; position: absolute; inset: 0; } /* the whole row opens the page */
+.all-pages-row :is(.all-pages-updated, .all-pages-day, .all-pages-backlinks) {
+  color: var(--md-on-surface-variant);
+  font: 400 calc(12px / var(--mt-z)) / calc(16px / var(--mt-z)) var(--ls-font-family);
+  font-variant-numeric: tabular-nums;
+}
+.all-pages-updated { grid-area: time; }
+.all-pages-day { grid-area: day; }
+.all-pages-backlinks { grid-area: links; display: flex; align-items: center; gap: calc(4px / var(--mt-z)); }
+.all-pages-backlinks::before {
+  content: "";
+  width: calc(16px / var(--mt-z));
+  height: calc(16px / var(--mt-z));
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.all-pages-empty { margin: 0; padding: calc(16px / var(--mt-z)) calc(8px / var(--mt-z)); color: var(--md-on-surface-variant); font: 400 calc(14px / var(--mt-z)) / calc(20px / var(--mt-z)) var(--ls-font-family); }
+/* On phones one scroll: the page's. The title and search bar scroll away and the
+   sort bar stays at the top (Tine scrolls the list inside the scrolling page).
+   With the list unboxed, Tine draws every row instead of only the visible ones. */
+.app-container[data-mobile-drawer-mode="true"] .main-content:has(.all-pages)::after { content: none; }
+.app-container[data-mobile-drawer-mode="true"] .all-pages-scroll { height: auto; min-height: 0; overflow: visible; }
+.app-container[data-mobile-drawer-mode="true"] .all-pages-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--md-surface);
+  /* Its background also behind the toggle (the 48px on its right) and the 12px under it. */
+  box-shadow: 48px 0 var(--md-surface), 0 12px var(--md-surface), 48px 12px var(--md-surface);
+}
+/* The journals toggle belongs to the search row, which scrolls away: anchor it to
+   the sort bar so the two stay one line. Fixed, so the anchor may come later in
+   the page; without anchors it stays where it was and scrolls away. */
+@supports (anchor-name: --mt-sort) {
+  .app-container[data-mobile-drawer-mode="true"] .all-pages-head { anchor-name: --mt-sort; }
+  .app-container[data-mobile-drawer-mode="true"] .all-pages-journals {
+    position: fixed;
+    position-anchor: --mt-sort;
+    inset: auto;
+    top: anchor(top);
+    left: calc(anchor(right) + 8px);
+    z-index: 3;
+  }
+}
+
+/* Long page titles in the references wrap at the left, not centred (they are
+   buttons, which centre their text). */
+.reference-page { text-align: start; }
+/* Their fold arrow: a 40px circle that shows only while pressed (Tine's hover
+   square stays after a tap), centred on the title's first line. */
+.reference-group-header { align-items: flex-start; }
+.reference-group-disclosure {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: calc((1lh - 40px) / 2) -4px calc((1lh - 40px) / 2) -12px;
+  padding: 0;
+  border-radius: 50%;
+  font: 500 16px/24px var(--ls-font-family);
+  -webkit-tap-highlight-color: transparent;
+}
+.reference-group-disclosure .ref-collapse { display: flex; align-items: center; justify-content: center; margin: 0; }
+.reference-group-disclosure:hover:not(:focus-visible, :active) { background: none; }
+.reference-group-disclosure:active { background: var(--md-state-press); }
+.reference-group-header > .reference-page { padding-block: 0; line-height: 24px; }
+
+/* Table (Tine shows the linked references as a table): its button sits in the
+   heading of that section, not in the page header, and only where there is
+   something to show. Needs CSS anchors; without them it stays in the header. */
+@supports (anchor-name: --mt-refs) {
+  .page:has(> .page-section .tag-table-toggle) { position: relative; anchor-scope: --mt-refs; }
+  .page > .linked-references > .references-header, .page > .tag-page-table { anchor-name: --mt-refs; }
+  .page:has(> .page-section .tag-table-toggle) > .linked-references > .references-header { padding-inline-end: 32px; column-gap: 4px; }
+  .page-title-row > .page-title-actions > .tag-table-toggle.tag-table-toggle {
+    position: absolute;
+    position-anchor: --mt-refs;
+    top: anchor(top);
+    right: anchor(right);
+    width: 40px;
+    height: 40px;
+    margin: -7px -8px 0 0;
+    z-index: 4;
+  }
+  .page-title-row > .page-title-actions > .tag-table-toggle::before { width: 20px; height: 20px; }
+  .page:not(:has(> .linked-references, > .tag-page-table)) .tag-table-toggle.tag-table-toggle { display: none; }
+}
+/* The table itself: full width, under the same heading. */
+.page > .tag-page-table { margin: 24px 0 14px; }
+.page > .tag-page-table::before {
+  content: "Linked References";
+  position: sticky;
+  left: 0;
+  display: block;
+  width: max-content;
+  margin-bottom: 14px;
+  color: var(--text-secondary);
+  font: 600 14px/26px var(--ls-font-family);
+}
+/* Tine pins the Block column, which can be wider than the phone and then covers all
+   others; and it is empty for pages tagged in their properties. So the page name
+   comes first, narrow and pinned, then Block. (Pinned cells are placed by their row
+   number; Tine's other cells flow around them.) */
+@supports (grid-row: calc(attr(data-row type(<integer>), 0) + 2)) {
+  .tag-page-table .sheet-table:has(> [data-sheet-field="page"]) {
+    > :is([data-sheet-field="page"], [data-sheet-column-id="page"]) {
+      grid-area: calc(attr(data-row type(<integer>), -1) + 2) / 1;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      box-sizing: border-box;
+      min-width: 0;
+      width: 132px;
+      box-shadow: 1px 0 0 var(--border-color);
+    }
+    > [data-sheet-field="page"] { z-index: 3; }
+    > :is(.sheet-title-header, .sheet-title-cell) { position: relative; left: auto; z-index: auto; box-shadow: none; }
+  }
+}
+.tag-page-table :is(.sheet-title-header, .sheet-title-cell) { box-sizing: border-box; max-width: 240px; }
+.tag-page-table .sheet-field-cell { max-width: 240px; }
+.tag-page-table .sheet-field-cell > .sheet-cell-body { max-height: 7.5em; overflow: hidden; } /* as Block */
+
+/* Tine selects a cell as soon as a finger lands on it, also when you only want to
+   scroll. So a touch passes through the cells to the table; once it counts as a
+   press (:active), they are back, so a tap still opens a row or ticks a task. */
+.tag-page-table .sheet-table:not(:active) > .sheet-cell[data-row]:not(:has(.sheet-prop-input, .block-editor)) {
+  pointer-events: none;
+  :is(a, button, input) { pointer-events: auto; }
+}
+.tag-page-table .sheet-header-cell { touch-action: auto; }
+.tag-page-table .sheet-table-column-resize-handle { display: none; }
+
+} /* @media (pointer: coarse) */

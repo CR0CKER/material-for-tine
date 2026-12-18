@@ -1,0 +1,8 @@
+node_modules/
+sim/chromium-profile/
+# Screenshots and page dumps from the simulator (large, regenerated)
+shots/
+# Older versions are in the history
+*.bak
+*.bak-*
+*.css.v[0-9]*

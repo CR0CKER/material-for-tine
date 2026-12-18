@@ -1,0 +1,150 @@
+// Drag the Menu and Panel sheets with simulated touches and check where they end up
+// (exit 1 if anything is off). Needs the simulator on port 5199 (see the README).
+// usage: node test-sheets.mjs [css-file]     OUT=<dir> sets the screenshot folder
+import { createRequire } from "node:module";
+import path from "node:path";
+import fs from "node:fs";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+if (!process.env.TINE_DIR) { console.error("Set TINE_DIR to your Tine checkout (see docs/development.md)."); process.exit(2); }
+const require = createRequire(path.join(process.env.TINE_DIR, "package.json"));
+const { chromium, devices } = require("playwright");
+const css = fs.readFileSync(process.argv[2] ?? fileURLToPath(new URL("../material-for-tine.css", import.meta.url)), "utf8");
+const out = process.env.OUT || tmpdir() + "/material-for-tine";
+fs.mkdirSync(out, { recursive: true });
+
+let failed = 0, count = 0;
+function check(name, ok, seen) {
+  count++;
+  if (!ok) failed++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : "  got " + JSON.stringify(seen)}`);
+}
+const near = (a, b, tolerance = 4) => Math.abs(a - b) <= tolerance;
+
+const PANEL = [".right-sidebar", ".right-sidebar-header"];
+const MENU = [".left-sidebar", ".left-sidebar-inner > .sidebar-header"];
+const browser = await chromium.launch();
+try {
+  const ctx = await browser.newContext({ ...devices["Pixel 7"] });
+  // The theme under test, whatever file the simulator itself serves.
+  await ctx.route("**/__device-global.css", (r) => r.fulfill({ body: css, contentType: "text/css", headers: { "x-revision": "test" } }));
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const load = async (p) => {
+    await p.goto("http://localhost:5199/?platform=android");
+    await p.waitForSelector(".block-content");
+    await p.waitForLoadState("networkidle");
+  };
+  await load(page);
+  await page.evaluate(async () => { (await import("/src/navSettings.ts")).setMobileNavigationAtBottom(true); });
+  await load(page);
+  await page.locator(".toast-close").first().click({ timeout: 800 }).catch(() => {});
+  await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+  const vh = await page.evaluate(() => innerHeight);
+
+  const cdp = await ctx.newCDPSession(page);
+  const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  async function drag(y1, y2, x1 = 206, x2 = x1) {
+    await touch("touchStart", x1, y1);
+    for (let i = 1; i <= 15; i++) {
+      await touch("touchMove", x1 + (x2 - x1) * i / 15, y1 + (y2 - y1) * i / 15);
+      await page.waitForTimeout(16);
+    }
+    await page.waitForTimeout(120); // hold still, so the release isn't a fling
+    await touch("touchEnd");
+  }
+  // Where a sheet is once its header has stopped moving for 10 frames.
+  async function sheet([panel, header]) {
+    await page.waitForSelector(header);
+    return page.evaluate(async ([panel, header]) => {
+      const p = document.querySelector(panel), h = document.querySelector(header);
+      let last = NaN;
+      for (let still = 0, frames = 0; still < 10 && frames < 300; frames++) {
+        await new Promise(requestAnimationFrame);
+        const y = h.getBoundingClientRect().y;
+        still = y === last ? still + 1 : 0;
+        last = y;
+      }
+      const y = (s) => { const e = document.querySelector(s); return e && Math.round(e.getBoundingClientRect().y); };
+      return { top: Math.round(last), scroll: Math.round(p.scrollTop), max: p.scrollHeight - p.clientHeight,
+        radius: getComputedStyle(h).borderTopLeftRadius, gear: y(".mobile-drawer-settings"), graph: y(".graph-switch-btn") };
+    }, [panel, header]);
+  }
+  const closes = ([panel]) => page.locator(panel).waitFor({ state: "detached", timeout: 3000 }).then(() => true, () => false);
+  const setPanel = (open) => page.evaluate(async (open) => { (await import("/src/ui.ts")).setRightSidebarOpen(open); }, open);
+  const openMenu = () => page.locator('.mobile-navigation-toolbar .icon-btn[title^="Toggle sidebar"]').tap();
+  const shot = (name) => page.screenshot({ path: `${out}/${name}.png` });
+  let s;
+
+  // Panel sheet
+  await page.evaluate(async () => { (await import("/src/ui.ts")).openPageInSidebar("Tine"); });
+  await setPanel(true);
+  s = await sheet(PANEL); await shot("r1");
+  check("Panel opens at 62% of the screen with round corners", near(s.top, vh * .38) && s.scroll === 0 && s.radius === "28px", s);
+  await drag(345, 60);
+  s = await sheet(PANEL); await shot("r2");
+  check("Panel: dragging the handle up expands it", s.top < 60 && s.scroll > 200, s);
+  await drag(700, 300);
+  s = await sheet(PANEL); await shot("r3");
+  check("Panel: scrolling on covers the whole screen, square corners, header stays", s.top === 0 && s.radius === "0px" && s.scroll > vh * .38, s);
+  await drag(200, 830); await drag(200, 830);
+  s = await sheet(PANEL);
+  check("Panel: dragging down shrinks it again", s.top > vh * .33 && s.radius === "28px", s);
+  await page.touchscreen.tap(200, 120);
+  check("Panel: a tap above it closes it", await closes(PANEL));
+  await setPanel(true);
+  s = await sheet(PANEL);
+  check("Panel reopens at its starting height", near(s.top, vh * .38) && s.scroll === 0, s);
+  await drag(500, 505, 60, 330);
+  check("Panel: a sideways swipe closes it", await closes(PANEL));
+  await setPanel(true);
+  await sheet(PANEL);
+  await page.locator(".rs-item-toggle").first().tap(); // collapse its only item
+  await drag(345, 60);
+  s = await sheet(PANEL);
+  check("Panel with little content can still be pulled up", s.top < 60, s);
+  await setPanel(false);
+  await closes(PANEL);
+
+  // Menu sheet
+  await openMenu();
+  s = await sheet(MENU); await shot("l0");
+  check("Menu with little in it is only as high as its content", s.max === 0 && s.top > vh * .4 && s.top < vh, s);
+  check("Menu: graph picker and Settings gear are in its header", [s.gear, s.graph].every((y) => y >= s.top && y < s.top + 76), s);
+  await page.locator(".graph-switch-btn").tap();
+  await page.waitForSelector(".graph-switch-menu");
+  const menu = await page.evaluate(() => { const r = document.querySelector(".graph-switch-menu").getBoundingClientRect(); return { top: r.y, bottom: r.bottom }; });
+  check("Menu: the graph list fits on the screen", menu.top >= 0 && menu.bottom <= vh, menu);
+  await page.touchscreen.tap(390, 700);
+  await page.locator(".graph-switch-backdrop").waitFor({ state: "detached" });
+  await page.touchscreen.tap(200, 60);
+  check("Menu: a tap above it closes it", await closes(MENU));
+  await page.evaluate(async () => {
+    const favorites = await import("/src/favorites.ts"), ui = await import("/src/ui.ts");
+    for (const name of ["Finances", "Tine", "block editor", "A1", "A2", "A3", "A4", "A5", "A6"]) favorites.toggleFavorite(name);
+    ui.setRecentPages(Array.from({ length: 12 }, (_, i) => ({ name: "Recent " + i, kind: "page" })));
+  });
+  await openMenu();
+  s = await sheet(MENU); await shot("l1");
+  check("Menu with a lot in it opens at 75% of the screen", near(s.top, vh * .25) && s.max > 0 && s.radius === "28px", s);
+  await drag(700, 350);
+  s = await sheet(MENU); await shot("l2");
+  check("Menu: scrolling up covers the whole screen, square corners", s.top === 0 && s.radius === "0px", s);
+  await page.locator(".mobile-drawer-settings").tap();
+  check("Menu: the gear opens Settings", await page.locator(".settings-modal").waitFor({ timeout: 3000 }).then(() => true, () => false));
+
+  // Play/pause icons: load() returns the faces that cover a character, so ask for each
+  // (document.fonts.check() is also true for a font that doesn't exist).
+  const faces = await page.evaluate(async () => {
+    const found = {};
+    for (const char of "⏸▶") found[char] = (await document.fonts.load('36px "Mt Icons"', char).catch(() => [])).map((f) => f.status);
+    return found;
+  });
+  check("The icon font covers both play and pause", Object.values(faces).every((f) => f.length === 1 && f[0] === "loaded"), faces);
+  check("No script errors on the page", errors.length === 0, errors);
+} finally {
+  await browser.close();
+}
+console.log(failed ? `${failed} of ${count} checks FAILED` : `all ${count} checks passed`);
+if (failed) process.exitCode = 1;
