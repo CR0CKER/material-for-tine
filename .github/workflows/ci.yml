@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The Tine version the theme targets (docs/development.md).
+  TINE_REF: v0.10.0-beta.2
+
+jobs:
+  theme:
+    name: Theme checks in the simulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The compact CSS is up to date
+        run: |
+          python3 tools/compact.py
+          git diff --exit-code -- material-for-tine.compact.css \
+            || { echo "::error::Run python3 tools/compact.py and commit material-for-tine.compact.css"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: martinkoutecky/tine
+          ref: ${{ env.TINE_REF }}
+          path: tine
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tine/package-lock.json
+
+      - name: Set up the simulator
+        working-directory: tine
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+          cp -r ../sim/tine-worktree/. .
+          git apply mock.patch
+
+      - name: The compact CSS parses the same as the full theme
+        env:
+          TINE_DIR: ${{ github.workspace }}/tine
+        run: node sim/check-compact.mjs
+
+      - name: Tine's mobile layout check, with the theme
+        working-directory: tine
+        env:
+          MATERIAL_CSS: ${{ github.workspace }}/material-for-tine.css
+          EXTRA_CSS: ${{ github.workspace }}/material-for-tine.css
+        run: node scripts/check-mobile-layout.material.mjs
+
+      - name: Sheets, fonts and taps
+        env:
+          TINE_DIR: ${{ github.workspace }}/tine
+          MATERIAL_CSS: ${{ github.workspace }}/material-for-tine.css
+          OUT: ${{ runner.temp }}/sheets
+        run: |
+          (cd tine && npx vite --config vite.sim.config.ts --port 5199 --strictPort > "$RUNNER_TEMP/vite.log" 2>&1 &)
+          for _ in $(seq 1 60); do
+            curl -sf -o /dev/null http://localhost:5199/ && break
+            sleep 2
+          done
+          curl -sf -o /dev/null http://localhost:5199/ || { cat "$RUNNER_TEMP/vite.log"; exit 1; }
+          node sim/test-sheets.mjs
+
+      - name: Keep the screenshots of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sheets
+          path: |
+            ${{ runner.temp }}/sheets
+            ${{ runner.temp }}/vite.log
+          if-no-files-found: ignore
+          retention-days: 7

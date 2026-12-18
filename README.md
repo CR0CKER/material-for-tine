@@ -1,5 +1,7 @@
 # Material for Tine (Android)
 
+[![CI](https://github.com/CR0CKER/material-for-tine/actions/workflows/ci.yml/badge.svg)](https://github.com/CR0CKER/material-for-tine/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/github/license/CR0CKER/material-for-tine)](LICENSE)
+
 A Material 3 look for [Tine](https://github.com/martinkoutecky/tine), the Logseq-compatible outliner, on Android phones. It moves Tine's controls within thumb reach: a navigation bar at the bottom, a search button above it, and the sidebars as bottom sheets. The colours are GNOME Adwaita's neutral greys with your own accent colour, in light and dark.
 
 It is a single CSS file that you paste into Tine's settings. No app to install, no permissions, and it changes nothing in your notes.

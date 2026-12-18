@@ -41,7 +41,7 @@ The scripts in `sim/` use the checkout's Playwright: set `TINE_DIR` to its path 
 
 ### Checks
 
-Run both before a pull request. Each exits with 1 when something is wrong.
+Run both before a pull request. Each exits with 1 when something is wrong. [CI](../.github/workflows/ci.yml) runs them on every push and pull request, against a fresh Tine checkout at the targeted version, together with the compact-file check and Tine's layout check with the theme.
 
 - `node sim/check-compact.mjs`: the compact CSS parses the same as the full theme. It fails if `tools/compact.py` wasn't run after an edit.
 - `node sim/test-sheets.mjs [css]`: drags the Menu and Panel sheets with simulated touches and checks where they end up, plus the play/pause font. It needs the simulator running.
