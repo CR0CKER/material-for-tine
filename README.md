@@ -5,10 +5,10 @@ A Material 3 look for [Tine](https://github.com/martinkoutecky/tine), the Logseq
 It is a single CSS file that you paste into Tine's settings. No app to install, no permissions, and it changes nothing in your notes.
 
 <p>
-<img width="24%" alt="Search, full screen with recent pages" src="https://github.com/user-attachments/assets/955061a9-bc83-4a9b-b30d-9acfe4d03da1" />
-<img width="24%" alt="Settings as a full-screen dialog" src="https://github.com/user-attachments/assets/a03590bf-b3e5-4810-af7f-3fad56cb88d6" />
-<img width="24%" alt="The Menu sheet with Favorites, Recent and Pages" src="https://github.com/user-attachments/assets/79833646-f799-4f74-b1e2-94e74ff4fac6" />
 <img width="24%" alt="A page with the navigation bar and the Search button" src="https://github.com/user-attachments/assets/7cafde0b-5bc9-46b5-bd96-4e134fae5c36" />
+<img width="24%" alt="The Menu sheet with Favorites, Recent and Pages" src="https://github.com/user-attachments/assets/79833646-f799-4f74-b1e2-94e74ff4fac6" />
+<img width="24%" alt="Settings as a full-screen dialog" src="https://github.com/user-attachments/assets/a03590bf-b3e5-4810-af7f-3fad56cb88d6" />
+<img width="24%" alt="Search, full screen with recent pages" src="https://github.com/user-attachments/assets/955061a9-bc83-4a9b-b30d-9acfe4d03da1" />
 </p>
 
 ## Features
