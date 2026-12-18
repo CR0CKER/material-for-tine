@@ -20,7 +20,8 @@ env:
 jobs:
   theme:
     name: Theme checks in the simulator
-    runs-on: ubuntu-latest
+    # Playwright 1.60 (Tine's) has no Chromium build for Ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
