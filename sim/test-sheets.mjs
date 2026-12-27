@@ -179,14 +179,18 @@ try {
     check(`${name} has no checkboxes in Android's own look`, seen.native === 0, seen);
     if (sheet) check(`${name} is a bottom sheet`, near(seen.bottom, 0, 1) && near(seen.left, 0, 1), seen);
     if (name === "Copy / export") for (const format of ["OPML", "Text"]) {
-      const tops = await p.evaluate(async (format) => {
-        const top = () => document.querySelector(".export-modal").getBoundingClientRect().top, tops = [top()];
+      // The sheet, the format buttons, the level list and the options: where they are
+      // before, right after the switch (laid out at once), and when all is still.
+      const seen = await p.evaluate(async (format) => {
+        const at = () => [".export-modal", ".export-indent-btn", "label.export-opt-row", ".export-toggles", ".export-modal .dialog-actions"]
+          .map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top));
+        const before = at();
         [...document.querySelectorAll(".export-indent-btn")].find((b) => b.textContent.trim() === format).click();
-        tops.push(top()); // laid out at once: without the animation this is already the new height
+        const after = at();
         await new Promise((r) => setTimeout(r, 600));
-        return [...tops, top()].map(Math.round);
+        return { before, after, still: at() };
       }, format);
-      check(`${name} changes height smoothly for ${format}`, Math.abs(tops[2] - tops[0]) > 40 && near(tops[1], tops[0], 8), tops);
+      check(`${name} changes height for ${format} without a jump`, Math.abs(seen.still[0] - seen.before[0]) > 40 && seen.after.every((y, i) => near(y, seen.before[i], 8)), seen);
     }
     await p.close();
   }));

@@ -1765,13 +1765,21 @@ div.export-modal > .dialog-actions,
   line-height: 20px;
 }
 .export-opts { gap: 16px; }
-/* Text has two groups and two rows of chips more than OPML and HTML (240px).
-   Switching adds or removes them at once; --mt-export-now follows at once too,
-   --mt-export-shown over 300ms, and the difference holds the sheet at its old
-   height and lets it go smoothly. Opening the sheet doesn't trigger it. */
+/* Text has two groups (Content and Indent, 80px each with their gap) and two
+   rows of chips (80px) more than OPML and HTML. Switching adds or removes them
+   at once; --mt-export-now follows at once too, --mt-export-shown over 300ms.
+   Their difference (--mt-export-fold, from -1 or 1 to 0) folds the groups open
+   or closes the space they left, so no row leaps. Opening the sheet doesn't
+   trigger it. */
 .export-opts:has(> :nth-child(5)) { --mt-export-now: 1; --mt-export-shown: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .export-opts { margin-bottom: calc((var(--mt-export-shown) - var(--mt-export-now)) * 240px); transition: --mt-export-shown 300ms var(--md-ease); }
+  .export-opts { --mt-export-fold: calc(var(--mt-export-shown) - var(--mt-export-now)); transition: --mt-export-shown 300ms var(--md-ease); }
+  .export-opts:has(> :nth-child(5)) > :is(:nth-child(2), :nth-child(3)) {
+    margin-bottom: calc(var(--mt-export-fold) * 80px);
+    clip-path: inset(0 0 max(0px, -16px - var(--mt-export-fold) * 80px));
+  }
+  .export-opts > label.export-opt-row { margin-top: calc(max(0, var(--mt-export-fold)) * 160px); }
+  .export-toggles { margin-bottom: calc(var(--mt-export-fold) * 80px); }
 }
 .export-opt-row { gap: 0; }
 .export-opt-label { flex: 1 0 100%; margin: 0 0 8px; color: var(--md-on-surface-variant); font: 500 12px/16px var(--ls-font-family); }
@@ -1779,6 +1787,7 @@ label.export-opt-row .export-opt-label { flex: 1 1 0; margin: 0; color: var(--md
 /* One segmented button per group. */
 .export-indent-btn,
 .export-indent-btn:hover {
+  -webkit-tap-highlight-color: transparent; /* square, over round corners */
   flex: 1 1 0;
   min-width: 0;
   min-height: 40px;
@@ -2923,5 +2932,5 @@ label.export-opt-row .export-opt-label { flex: 1 1 0; margin: 0; color: var(--md
 } /* @media (pointer: coarse) */
 
 /* Copy / export's resize (see .export-opts); a registered number can move smoothly. */
-@property --mt-export-now { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --mt-export-shown { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --mt-export-now { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --mt-export-shown { syntax: "<number>"; inherits: true; initial-value: 0; }
