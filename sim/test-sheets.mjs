@@ -77,6 +77,23 @@ try {
   const shot = (name) => page.screenshot({ path: `${out}/${name}.png` });
   let s;
 
+  // Navigation bar icons: the icon colour is translucent, so strokes drawn over each other
+  // would show as brighter patches. The brightest pixel must be the same in all four.
+  const brightest = {};
+  for (const [name, button] of Object.entries({
+    Journals: '.topbar [data-toolbar-action="journals"]', Calendar: '.topbar [data-toolbar-action="calendar"]',
+    Panel: '.topbar [data-toolbar-action="right-sidebar"]', Menu: '.mobile-navigation-toolbar .icon-btn[title^="Toggle sidebar"]',
+  })) {
+    const png = (await page.locator(`${button} svg`).screenshot()).toString("base64");
+    brightest[name] = await page.evaluate(async (png) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+      const g = new OffscreenCanvas(image.width, image.height).getContext("2d");
+      g.drawImage(image, 0, 0);
+      return g.getImageData(0, 0, image.width, image.height).data.reduce((max, v, i) => i % 4 === 1 ? Math.max(max, v) : max, 0);
+    }, png);
+  }
+  check("Navigation bar icons are one even colour", brightest.Menu > 120 && Object.values(brightest).every((v) => near(v, brightest.Menu, 3)), brightest);
+
   // Panel sheet
   await page.evaluate(async () => { (await import("/src/ui.ts")).openPageInSidebar("Tine"); });
   await setPanel(true);

@@ -1977,6 +1977,20 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
   justify-content: flex-end;
 }
 .app-container[data-mobile-drawer-mode="true"] .right-sidebar-header > span { display: none; }
+/* Journals and Calendar: Tine's own shapes, redrawn as masks. The icon colour is
+   translucent, so Tine's separate strokes show brighter where they overlap; a
+   mask is painted once. */
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"]) svg > * { display: none; }
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="journals"] svg {
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5zM17 5h3v14a2 2 0 0 1-2 2 1 1 0 0 1-1-1V5z'/%3E%3Cpath stroke-linecap='round' d='M8 9h6M8 12.5h6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5zM17 5h3v14a2 2 0 0 1-2 2 1 1 0 0 1-1-1V5z'/%3E%3Cpath stroke-linecap='round' d='M8 9h6M8 12.5h6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="calendar"] svg {
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='4' y='5' width='16' height='16' rx='2'/%3E%3Cpath d='M4 9.5h16M8.5 3v4M15.5 3v4'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='4' y='5' width='16' height='16' rx='2'/%3E%3Cpath d='M4 9.5h16M8.5 3v4M15.5 3v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 /* Panel button: a "bottom panel" icon (a frame with a filled lower part),
    since the panel now opens as a sheet from the bottom. */
 :root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar [data-toolbar-action="right-sidebar"] svg > * { display: none; }
