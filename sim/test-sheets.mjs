@@ -178,6 +178,16 @@ try {
     check(`${name} fits the screen, nothing cut off`, seen.left >= 0 && seen.right >= 0 && seen.top >= 0 && seen.bottom >= 0 && seen.sideways <= 0 && !seen.cut, seen);
     check(`${name} has no checkboxes in Android's own look`, seen.native === 0, seen);
     if (sheet) check(`${name} is a bottom sheet`, near(seen.bottom, 0, 1) && near(seen.left, 0, 1), seen);
+    if (name === "Copy / export") for (const format of ["OPML", "Text"]) {
+      const tops = await p.evaluate(async (format) => {
+        const top = () => document.querySelector(".export-modal").getBoundingClientRect().top, tops = [top()];
+        [...document.querySelectorAll(".export-indent-btn")].find((b) => b.textContent.trim() === format).click();
+        tops.push(top()); // laid out at once: without the animation this is already the new height
+        await new Promise((r) => setTimeout(r, 600));
+        return [...tops, top()].map(Math.round);
+      }, format);
+      check(`${name} changes height smoothly for ${format}`, Math.abs(tops[2] - tops[0]) > 40 && near(tops[1], tops[0], 8), tops);
+    }
     await p.close();
   }));
 
