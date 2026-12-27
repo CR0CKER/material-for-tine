@@ -151,6 +151,36 @@ try {
   await page.locator(".mobile-drawer-settings").tap();
   check("Menu: the gear opens Settings", await page.locator(".settings-modal").waitFor({ timeout: 3000 }).then(() => true, () => false));
 
+  // Dialogs, pickers and menus: each opened on its own page, then measured.
+  const surfaces = [
+    ["Copy / export", ".export-modal", (id) => import("/src/ui.ts").then((ui) => ui.openExportModal([id])), true],
+    ["Share", ".share-dialog", () => import("/src/shareState.ts").then((m) => m.openShareDialog({ page: "Tine" })), true],
+    ["Page properties", ".page-props-panel", () => import("/src/ui.ts").then((ui) => ui.openPageProps("Tine", 380, 120)), true],
+    ["The app link question", ".link-scheme-prompt, .graph-name-prompt", () => import("/src/linkSchemePrompt.ts").then((m) => { m.askLinkScheme("obsidian", "obsidian://open?vault=Notes", () => true); }), false],
+    ["The date picker", ".date-picker", (id) => import("/src/ui.ts").then((ui) => ui.openDatePicker(id, "scheduled", 60, 200)), false],
+    ["The block menu", ".ctx-menu", (id) => import("/src/ui.ts").then((ui) => ui.openContextMenu(120, 200, id)), false],
+  ];
+  await Promise.all(surfaces.map(async ([name, selector, open, sheet]) => {
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(e.message));
+    await load(p);
+    await p.evaluate(`(${open})(document.querySelector("[data-block-id]").dataset.blockId).then(() => {})`);
+    await p.waitForSelector(selector);
+    await p.waitForTimeout(500); // the slide in
+    await p.screenshot({ path: path.join(out, `dialog-${selector.match(/[a-z-]+/)[0]}.png`) });
+    const seen = await p.evaluate((selector) => {
+      const d = document.querySelector(selector), r = d.getBoundingClientRect();
+      const inputs = [...d.querySelectorAll("input:is([type=checkbox], [type=radio])")];
+      return { left: r.left, right: innerWidth - r.right, top: r.top, bottom: innerHeight - r.bottom, sideways: d.scrollWidth - d.clientWidth,
+        native: inputs.filter((e) => getComputedStyle(e).appearance !== "none").length,
+        cut: [...d.querySelectorAll("button, .dp-dowcell")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.left < r.left || b.right > r.right); }).length };
+    }, selector);
+    check(`${name} fits the screen, nothing cut off`, seen.left >= 0 && seen.right >= 0 && seen.top >= 0 && seen.bottom >= 0 && seen.sideways <= 0 && !seen.cut, seen);
+    check(`${name} has no checkboxes in Android's own look`, seen.native === 0, seen);
+    if (sheet) check(`${name} is a bottom sheet`, near(seen.bottom, 0, 1) && near(seen.left, 0, 1), seen);
+    await p.close();
+  }));
+
   // Play/pause icons: load() returns the faces that cover a character, so ask for each
   // (document.fonts.check() is also true for a font that doesn't exist).
   const faces = await page.evaluate(async () => {

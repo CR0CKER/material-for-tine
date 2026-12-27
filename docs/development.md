@@ -44,7 +44,7 @@ The scripts in `sim/` use the checkout's Playwright: set `TINE_DIR` to its path 
 Run both before a pull request. Each exits with 1 when something is wrong. [CI](../.github/workflows/ci.yml) runs them on every push and pull request, against a fresh Tine checkout at the targeted version, together with the compact-file check and Tine's layout check with the theme.
 
 - `node sim/check-compact.mjs`: the compact CSS parses the same as the full theme. It fails if `tools/compact.py` wasn't run after an edit.
-- `node sim/test-sheets.mjs [css]`: drags the Menu and Panel sheets with simulated touches and checks where they end up, plus the navigation bar icons (one even colour) and the play/pause font. It needs the simulator running.
+- `node sim/test-sheets.mjs [css]`: drags the Menu and Panel sheets with simulated touches and checks where they end up, plus the dialogs (Copy / export, Share, Page properties, a question, the date picker, the block menu: on the screen, nothing cut off, no Android checkboxes), the navigation bar icons (one even colour) and the play/pause font. It needs the simulator running.
 
 Two copies of Tine's own `scripts/check-mobile-layout.mjs` (copied into the checkout's `scripts/` in step 2) check the outline geometry and the touch paths for bullets, fold arrows and text. Run them from the checkout; both should pass:
 

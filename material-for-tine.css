@@ -824,6 +824,7 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
   .tab-close,
   .nav-tab-close,
   .tab-overview-close,
+  .share-dialog .settings-pane-head > .icon-btn,
   :has(> div > [id="query-advanced-title"]) > button
 ) {
   width: var(--mt-close-size, 48px);
@@ -853,6 +854,7 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
   .sidebar-close, .rs-close, .settings-close, .comment-popup-close,
   .quick-share-all-close, .toast-close, .lightbox-close, .audio-close,
   .pdf-close-btn, .welcome-close, .tab-close, .nav-tab-close, .tab-overview-close,
+  .share-dialog .settings-pane-head > .icon-btn,
   :has(> div > [id="query-advanced-title"]) > button
 )::before {
   content: "";
@@ -869,6 +871,7 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
   .sidebar-close, .rs-close, .settings-close, .comment-popup-close,
   .quick-share-all-close, .toast-close, .lightbox-close, .audio-close,
   .pdf-close-btn, .welcome-close, .tab-close, .nav-tab-close, .tab-overview-close,
+  .share-dialog .settings-pane-head > .icon-btn,
   :has(> div > [id="query-advanced-title"]) > button
 ):active { background-color: var(--md-state-press); }
 /* In rows: a 40px target with an 18px icon (the row itself is the target). */
@@ -981,6 +984,21 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
 }
 .date-picker :is(.dp-today, .dp-btn):active { background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
 
+/* Scheduled and Deadline: centred over a scrim, wide enough for seven days
+   (Tine gives it 284px beside the date, which cut Sunday off). */
+.dp-overlay:has(> .date-picker:not(.calendar-jump-pop)) {
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, .32);
+}
+.dp-overlay > .date-picker:not(.calendar-jump-pop) { position: static; width: min(328px, 100%); max-height: 100%; }
+
+.dp-addtime { min-height: 40px; padding: 0 12px; border-radius: 20px; font: 500 14px/20px var(--ls-font-family); }
+
 /* ── Menus ─────────────────────────────────────────────────────────────── */
 :is(.ctx-menu, .topbar-overflow-menu, .workspace-menu, .workspace-quick-menu, .help-menu, .rs-actions-menu) {
   border: 0;
@@ -1021,6 +1039,19 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
 }
 .graph-switch .graph-switch-menu { inset-inline-start: 0; inset-inline-end: 0; }
 .topbar-overflow-sep { margin: 8px 0; background: var(--md-outline-variant); }
+
+/* The block menu: taller than a phone, so it scrolls (not with a submenu, which
+   opens outside it); its colours and headings get touchable sizes. */
+.ctx-menu:not(:has(.ctx-submenu)) { max-height: calc(100dvh - 12px); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.ctx-menu:has(> .ctx-colors) { min-width: 288px; }
+/* A submenu can lie over its own menu. */
+.ctx-menu .ctx-submenu-menu { background: var(--md-surface-container-highest); box-shadow: var(--md-elev-3); }
+.ctx-row { justify-content: space-between; padding: 6px 8px; }
+.ctx-color { width: 28px; height: 28px; border-color: var(--md-outline-variant); }
+.ctx-color-none { background: transparent; color: var(--md-on-surface-variant); font-size: 14px; }
+.ctx-h,
+.ctx-h:hover { min-height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--md-on-surface-variant); font: 500 14px/20px var(--ls-font-family); }
+.ctx-h:active { background: var(--md-state-press); }
 
 /* ── Search (M3 search view) ──────────────────────────────────────────── */
 .switcher {
@@ -1191,7 +1222,9 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
   color: var(--md-primary);
   font: 500 14px/20px var(--ls-font-family);
 }
-.settings-btn:active,
+/* Touch screens keep :hover after a tap; only the press shows. */
+.settings-btn:not(.settings-btn-primary):hover { background: transparent; }
+.settings-btn:not(.settings-btn-primary):active,
 .btn-secondary:active { background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
 .settings-select,
 .settings-input,
@@ -1249,6 +1282,14 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
 }
 .theme-switch .theme-knob { display: none; }
 
+/* Two or three choices beside a setting: the same segmented button. */
+.settings-segment { border-color: var(--md-outline); border-radius: 20px; }
+.settings-segment button,
+.settings-segment button:hover { min-height: 40px; padding: 0 16px; background: transparent; color: var(--md-on-surface); font: 500 14px/20px var(--ls-font-family); }
+.settings-segment button + button { border-color: var(--md-outline); }
+.settings-segment button.active,
+.settings-segment button.active:hover { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+
 /* Theme gallery cards: M3 outlined cards. */
 .theme-gallery-card {
   border: 1px solid var(--md-outline-variant);
@@ -1298,6 +1339,586 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
 }
 .today-sections-customize { min-height: 40px; }
 .settings-pane-head .icon-btn { flex: none; }
+
+/* ── Page and block properties: a bottom sheet ────────────────────────── */
+/* Tine opens a small panel beside the ⋮ (its left and top are inline; a static
+   box ignores them). Fields are outlined with the name in the border, as in
+   Settings; Public is a switch. The title and Done stay in view. */
+.pp-overlay {
+  z-index: 100; /* over the Search button */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: calc(var(--overlay-inset-top, 0px) + 24px);
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, .32);
+}
+.page-props-panel {
+  position: static;
+  width: 100%;
+  max-width: 640px;
+  max-height: 100%;
+  box-sizing: border-box;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--md-surface-container-low);
+  box-shadow: var(--md-elev-2);
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pp-overlay { animation: mt-props-scrim 200ms linear; }
+  .page-props-panel { animation: mt-props-rise 250ms cubic-bezier(.05, .7, .1, 1); }
+}
+@keyframes mt-props-scrim { from { background-color: transparent; } }
+@keyframes mt-props-rise { from { translate: 0 100%; } }
+.pp-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  margin: 0 -24px;
+  padding: 24px 24px 12px;
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  font: 400 22px/28px var(--ls-font-family);
+}
+.pp-head .pp-page {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--md-on-surface-variant);
+  font: 400 14px/20px var(--ls-font-family);
+}
+.pp-field:not(.pp-bool, .pp-add) { position: relative; margin: 0 0 16px; padding-top: 8px; }
+.pp-row-head {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 16px;
+  pointer-events: none;
+}
+.pp-row-head .pp-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0 4px;
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface-variant);
+  font: 400 12px/16px var(--ls-font-family);
+}
+.pp-field:has(> .pp-input:focus) .pp-label { color: var(--md-primary); }
+.pp-input {
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: 400 16px/24px var(--ls-font-family);
+}
+.pp-input::placeholder { color: var(--md-on-surface-variant); }
+.pp-input:focus { padding: 0 15px; border: 2px solid var(--md-primary); }
+.pp-input:disabled { opacity: .38; }
+.pp-field:has(.pp-remove) .pp-input { padding-right: 96px; }
+.pp-remove,
+.pp-remove:hover {
+  position: absolute;
+  top: 12px;
+  right: -8px;
+  height: 48px;
+  padding: 0 12px;
+  pointer-events: auto;
+  color: var(--md-primary);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.pp-hint {
+  margin: 4px 16px 0;
+  color: var(--md-on-surface-variant);
+  font: 400 12px/16px var(--ls-font-family);
+}
+.pp-hint.pp-error { color: var(--md-error); }
+.pp-bool {
+  min-height: 56px;
+  margin: 0 0 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pp-bool .pp-label { margin: 0; color: var(--md-on-surface); font: 400 16px/24px var(--ls-font-family); }
+.pp-bool .pp-hint { margin: 0; font: 400 14px/20px var(--ls-font-family); }
+/* The checkbox as the switch Settings has. */
+.pp-bool > input[type="checkbox"] {
+  order: 1;
+  flex: 0 0 52px;
+  position: relative;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  -webkit-appearance: none;
+          appearance: none;
+  box-sizing: border-box;
+  border: 2px solid var(--md-outline);
+  border-radius: 16px;
+  background: var(--md-surface-container-highest);
+  transition: background-color 200ms var(--md-ease), border-color 200ms var(--md-ease);
+}
+.pp-bool > input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--md-outline);
+  transition: all 200ms var(--md-ease);
+}
+.pp-bool > input[type="checkbox"]:checked { border-color: var(--md-accent-bg); background: var(--md-accent-bg); }
+.pp-bool > input[type="checkbox"]:checked::before { top: 2px; left: 22px; width: 24px; height: 24px; background: #ffffff; }
+.pp-add {
+  margin: 0;
+  padding: 16px 0 4px;
+  border-top-color: var(--md-outline-variant);
+}
+.pp-add > .pp-label { margin: 0 0 12px; color: var(--md-primary); font: 500 14px/20px var(--ls-font-family); }
+.pp-add-row { gap: 8px; }
+.pp-add-row > .pp-input { flex: 1 1 0; }
+.pp-add-commit,
+.pp-add-commit:hover:not(:disabled),
+.pp-done,
+.pp-done:hover {
+  height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.pp-add-commit:disabled { opacity: .38; }
+.pp-foot {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  margin: 0 -24px;
+  padding: 12px 24px calc(var(--overlay-inset-bottom, 0px) + 16px);
+  background: var(--md-surface-container-low);
+}
+.pp-done,
+.pp-done:hover { background: var(--md-accent-bg); color: var(--md-on-accent-bg); }
+.pp-add-commit:active:not(:disabled) { background: color-mix(in srgb, var(--md-on-surface) 20%, transparent); }
+.pp-done:active { background: color-mix(in srgb, var(--md-on-accent-bg) 12%, var(--md-accent-bg)); }
+
+/* ── Checkboxes and radio buttons ─────────────────────────────────────── */
+/* Every plain one in dialogs and panels (Tine leaves them to Android, which
+   draws them blue). Low specificity on purpose: the switches above and the
+   All pages toggle keep their own look. */
+:where(input[type="checkbox"], input[type="radio"]) {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  -webkit-appearance: none;
+          appearance: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-content: center;
+  border: 2px solid var(--md-on-surface-variant);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--md-on-accent-bg);
+}
+/* Rows with their own gap. */
+:is(.share-choice, .query-export-ack, .ref-export-row, .qs-check, form.export-modal > label) > input { margin: 0; }
+:where(input[type="checkbox"]:checked) { border-color: var(--md-accent-bg); background: var(--md-accent-bg); }
+:where(input[type="checkbox"]:checked)::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:where(input[type="radio"]) { width: 20px; height: 20px; border-radius: 50%; }
+:where(input[type="radio"]:checked) { border-color: var(--md-primary); }
+:where(input[type="radio"]:checked)::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--md-primary); }
+:where(input[type="checkbox"], input[type="radio"]):disabled { opacity: .38; }
+:where(input[type="checkbox"], input[type="radio"]):focus-visible { outline: 2px solid var(--md-primary); outline-offset: 3px; }
+
+/* ── Dialog buttons and fields ────────────────────────────────────────── */
+/* The main action filled, Cancel a text button; both as tall as Done in Properties. */
+:is(.export-btn-primary, .export-btn-secondary, .formula-editor-btn, .ctx-template-submit),
+.query-advanced-modal .query-advanced-actions button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--md-primary);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.export-btn-secondary { padding: 0 16px; }
+:is(.export-btn-primary, .formula-editor-btn.primary, .ctx-template-submit),
+.query-advanced-modal .query-advanced-actions .primary { background: var(--md-accent-bg); color: var(--md-on-accent-bg); filter: none; }
+.export-btn-secondary:hover,
+:is(.tine-link-choice, .tine-rename-alias-dialog, .ref-export-actions) button:hover { background: transparent; }
+:is(.export-btn-secondary, .formula-editor-btn:not(.primary)):active { background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
+:is(.export-btn-primary, .formula-editor-btn.primary, .ctx-template-submit):active { background: color-mix(in srgb, var(--md-on-accent-bg) 12%, var(--md-accent-bg)); }
+:is(.export-btn-primary, .formula-editor-btn.primary):disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--md-on-surface) 45%, transparent);
+}
+:is(.export-btn-secondary, .formula-editor-btn:not(.primary)):disabled { opacity: .38; }
+/* Buttons in the text of a dialog: outlined, like those in Settings. */
+:is(.tine-link-choice, .tine-rename-alias-dialog) button,
+.ref-export-actions button,
+.quick-share-refresh {
+  min-height: 40px;
+  padding: 9px 24px;
+  border: 1px solid var(--md-outline);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--md-primary);
+  font: 500 14px/20px var(--ls-font-family);
+}
+:is(.tine-link-choice, .tine-rename-alias-dialog, .ref-export-actions) button:active,
+.quick-share-refresh:active { background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
+:is(.graph-name-field input, .query-export-modal input:not([type="checkbox"], [type="radio"]), .export-modal .settings-input, .formula-editor-input, .formula-editor-textarea, .ctx-rename-name, .ctx-template-name) {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
+  outline: 0;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: 400 16px/24px var(--ls-font-family);
+}
+:is(.graph-name-field input, .query-export-modal input:not([type="checkbox"], [type="radio"]), .export-modal .settings-input, .formula-editor-input, .formula-editor-textarea, .ctx-rename-name, .ctx-template-name):focus {
+  border-color: var(--md-primary);
+  box-shadow: inset 0 0 0 1px var(--md-primary);
+}
+.export-opt-row select {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: 400 16px/24px var(--ls-font-family);
+}
+.export-opt-row select option { background: var(--md-surface-container-high); }
+
+/* ── Dialogs with a short question: centred ───────────────────────────── */
+.modal-overlay:has(> :is(form.export-modal, .tine-link-choice, .tine-rename-alias-dialog, .unsaved-recovery-panel, .query-advanced-modal)) {
+  align-items: center;
+  padding: calc(var(--overlay-inset-top, 0px) + 24px) 24px calc(var(--overlay-inset-bottom, 0px) + 24px);
+}
+:is(form.export-modal, .tine-link-choice, .tine-rename-alias-dialog, .unsaved-recovery-panel, .query-advanced-modal) {
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  margin: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 28px;
+  outline: 0;
+  background: var(--md-surface-container-high);
+  box-shadow: var(--md-elev-3);
+  color: var(--md-on-surface-variant);
+  font: 400 14px/20px var(--ls-font-family);
+}
+form.export-modal.graph-name-prompt { width: 100%; }
+form.export-modal { gap: 16px; }
+form.export-modal > :not(.export-head) { flex: none; }
+:is(form.export-modal .export-head, .tine-link-choice h2, .tine-rename-alias-dialog h2, .unsaved-recovery-panel h2, .query-advanced-header h2) {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+  color: var(--md-on-surface);
+  font: 400 24px/32px var(--ls-font-family);
+}
+form.export-modal .export-head { margin: 0; }
+:is(.tine-rename-alias-dialog, .unsaved-recovery-panel) h3 { margin: 0 0 8px; color: var(--md-on-surface); font: 500 16px/24px var(--ls-font-family); }
+form.export-modal > p,
+:is(.tine-link-choice, .tine-rename-alias-dialog, .unsaved-recovery-panel) p { margin: 0 0 16px; }
+form.export-modal > p { margin: 0; padding: 0; opacity: 1; overflow-wrap: anywhere; font: inherit; }
+form.export-modal > .graph-name-error,
+form.export-modal > [role="alert"] { color: var(--md-error); }
+.link-scheme-target { color: var(--md-on-surface); }
+.graph-name-field { gap: 8px; padding: 0; color: var(--md-on-surface-variant); font: 400 12px/16px var(--ls-font-family); }
+form.export-modal > label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 12px; min-height: 48px; color: var(--md-on-surface); }
+.tine-link-roots { display: grid; gap: 8px; margin-bottom: 16px; }
+.tine-rename-alias-choice { margin-top: 24px; }
+:is(.tine-link-choice, .tine-rename-alias-dialog) button { max-width: 100%; text-align: center; }
+.tine-link-choice > button:last-child,
+.tine-rename-alias-dialog button:not([data-choice]) { display: block; min-height: 48px; margin-left: auto; padding: 0 16px; border: 0; border-radius: 24px; }
+.unsaved-recovery-panel .dialog-actions-main { flex-wrap: wrap; justify-content: flex-end; }
+.unsaved-recovery-panel button { margin: 0; }
+.unsaved-recovery-panel > .dialog-actions { margin-bottom: 16px; }
+.unsaved-recovery-entry { border-color: var(--md-outline-variant); }
+
+/* ── Dialogs with more in them: bottom sheets, like Properties ─────────── */
+.modal-overlay:has(> :is(div.export-modal, .share-dialog)),
+.formula-editor-overlay {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: calc(var(--overlay-inset-top, 0px) + 24px) 0 0;
+  box-sizing: border-box;
+}
+.formula-editor-overlay { z-index: 100; background: rgba(0, 0, 0, .32); }
+:is(div.export-modal, .settings-modal.share-dialog, .formula-editor) {
+  position: static;
+  width: 100%;
+  max-width: 640px;
+  max-height: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  outline: 0;
+  background: var(--md-surface-container-low);
+  box-shadow: var(--md-elev-2);
+  color: var(--md-on-surface);
+}
+:is(div.export-modal, .formula-editor) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  font: 400 14px/20px var(--ls-font-family);
+}
+:is(div.export-modal, .formula-editor) > * { flex: none; }
+div.export-modal > .export-preview { flex: 0 1 200px; }
+@media (prefers-reduced-motion: no-preference) {
+  .modal-overlay:has(> :is(div.export-modal, .share-dialog)), .formula-editor-overlay { animation: mt-props-scrim 200ms linear; }
+  :is(div.export-modal, .share-dialog, .formula-editor) { animation: mt-props-rise 250ms cubic-bezier(.05, .7, .1, 1); }
+}
+div.export-modal > .export-head,
+.formula-editor-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  margin: 0 -24px -4px;
+  padding: 24px 24px 4px;
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  font: 400 22px/28px var(--ls-font-family);
+}
+.export-head .export-count { display: block; margin: 0; color: var(--md-on-surface-variant); font: 400 14px/20px var(--ls-font-family); }
+div.export-modal > .dialog-actions,
+.formula-editor > .dialog-actions,
+.share-dialog .share-foot {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  margin: 0 -24px;
+  padding: 12px 24px calc(var(--overlay-inset-bottom, 0px) + 16px);
+  border: 0;
+  background: var(--md-surface-container-low);
+}
+/* Copy / export */
+.export-preview {
+  min-height: 112px;
+  padding: 12px 16px;
+  resize: none;
+  border: 0;
+  border-radius: 12px;
+  outline: 0;
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  line-height: 20px;
+}
+.export-opts { gap: 16px; }
+.export-opt-row { gap: 0; }
+.export-opt-label { flex: 1 0 100%; margin: 0 0 8px; color: var(--md-on-surface-variant); font: 500 12px/16px var(--ls-font-family); }
+label.export-opt-row .export-opt-label { flex: 1 1 0; margin: 0; color: var(--md-on-surface); font: 400 16px/24px var(--ls-font-family); }
+/* One segmented button per group. */
+.export-indent-btn,
+.export-indent-btn:hover {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--md-outline);
+  border-inline-start-width: 0; /* two translucent lines on each other look brighter */
+  border-radius: 0;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.export-opt-label + .export-indent-btn { border-inline-start-width: 1px; border-start-start-radius: 20px; border-end-start-radius: 20px; }
+.export-indent-btn:last-child { border-start-end-radius: 20px; border-end-end-radius: 20px; }
+.export-indent-btn.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: var(--md-outline); }
+.export-indent-btn:active { background: var(--md-state-press); }
+/* The options as filter chips; the real checkbox lies invisible over each. */
+.export-toggles { gap: 8px; }
+.export-toggle {
+  position: relative;
+  min-height: 32px;
+  padding: 0 16px;
+  gap: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  color: var(--md-on-surface-variant);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.export-toggle > input { position: absolute; inset: -4px 0; width: 100%; height: calc(100% + 8px); margin: 0; opacity: 0; }
+.export-toggle:has(> input:checked) { padding-inline-start: 8px; border-color: transparent; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.export-toggle:has(> input:checked)::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.export-toggle:has(> input:focus-visible) { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+.export-toggle-moot { opacity: .38; }
+/* Choosing which references to export */
+.ref-export-list { max-height: none; padding: 0; border: 0; background: none; }
+.ref-export-group-name { color: var(--md-primary); font: 500 14px/20px var(--ls-font-family); }
+.ref-export-row { min-height: 48px; padding: 0; gap: 16px; border-radius: 0; font: 400 16px/24px var(--ls-font-family); }
+.ref-export-row:hover { background: none; }
+/* Share, Share as a link */
+.share-dialog .settings-pane { min-height: 0; }
+.share-dialog .settings-pane-head { padding: 16px 12px 4px 24px; }
+.share-dialog .settings-pane-body { padding: 0 24px 8px; overscroll-behavior: contain; }
+.share-dialog .settings-section { margin: 16px 0 4px; }
+.share-dialog .share-foot { margin: 0; }
+.share-choices { gap: 0; margin: 0; }
+.share-choice { min-height: 48px; padding: 12px 0; column-gap: 16px; align-items: center; box-sizing: border-box; font: 400 16px/24px var(--ls-font-family); }
+.share-choice.disabled { opacity: .38; }
+.share-choice.disabled > input { opacity: 1; }
+.share-review { gap: 0; font: 400 14px/20px var(--ls-font-family); }
+.query-export-ack { display: flex; align-items: center; gap: 17px; min-height: 48px; padding: 0 1px; box-sizing: border-box; font: 400 16px/24px var(--ls-font-family); }
+.query-export-note { color: var(--md-on-surface-variant); }
+/* The CSS editor (its paddings are inline) */
+.modal-overlay:has(> .settings-modal > textarea) { align-items: flex-end; padding: calc(var(--overlay-inset-top, 0px) + 24px) 0 0; }
+.settings-modal:has(> textarea) {
+  width: 100%;
+  max-width: 640px;
+  height: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  border-radius: 28px 28px 0 0;
+  background: var(--md-surface-container-low);
+}
+.settings-modal > h2 { overflow-wrap: anywhere; font: 400 22px/28px var(--ls-font-family); }
+.settings-modal > textarea {
+  padding: 12px 16px;
+  resize: none;
+  border: 0;
+  border-radius: 12px;
+  outline: 0;
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  font-size: 13px;
+  line-height: 20px;
+}
+.settings-btn-primary,
+.settings-btn-primary:is(:hover, :active) { border-color: transparent; background: var(--md-accent-bg); color: var(--md-on-accent-bg); }
+.settings-btn-primary:disabled { background: color-mix(in srgb, var(--md-on-surface) 12%, transparent); color: var(--md-on-surface); }
+/* Formula editor */
+.formula-editor-label { gap: 8px; color: var(--md-on-surface-variant); font: 500 12px/16px var(--ls-font-family); }
+.formula-editor-textarea { padding: 16px; resize: none; }
+.formula-editor-error { color: var(--md-error); font: 400 12px/16px var(--ls-font-family); }
+.formula-builder { border-color: var(--md-outline); border-radius: 8px; background: transparent; }
+
+/* ── Chips and fields in the reference filter ─────────────────────────── */
+.reference-filter-panel { margin: 0 0 16px; padding: 12px 16px 16px; border: 0; border-radius: 16px; background: var(--md-surface-container-low); }
+.reference-filter-search {
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--md-surface-container-highest);
+  font: 400 16px/24px var(--ls-font-family);
+}
+.reference-filter-search:focus { outline: 2px solid var(--md-primary); outline-offset: -2px; }
+.reference-filter-clear { min-height: 48px; padding: 0 12px; border-radius: 24px; color: var(--md-primary); font: 500 14px/20px var(--ls-font-family); }
+:is(.reference-filter-summary, .reference-filter-error, .reference-filter-warning) { font: 400 12px/16px var(--ls-font-family); }
+.ref-filter { gap: 8px; margin-top: 12px; }
+:is(.ref-filter-chip, .formula-editor-chip, .qs-try-item, .qs-preset, .qb-chip, .qb-conn, .qb-sort) {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.ref-filter-chip { position: relative; }
+.ref-filter-chip::before { content: ""; position: absolute; inset: -4px 0; }
+.ref-filter-chip.f-in { border-color: transparent; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.ref-filter-chip.f-out { border-color: transparent; background: color-mix(in srgb, var(--md-error) 16%, transparent); color: var(--md-error); }
+
+/* ── Query editor ─────────────────────────────────────────────────────── */
+.qs-overlay { background: rgba(0, 0, 0, .32); }
+.qs-sheet { gap: 12px; border: 0; border-radius: 28px; background: var(--md-surface-container-low); box-shadow: var(--md-elev-2); font: 400 14px/20px var(--ls-font-family); }
+.qs-sheet-anchor .qs-sheet { border-radius: 28px 28px 0 0; padding: 24px 24px calc(var(--overlay-inset-bottom, 0px) + 16px); }
+:is(.qc-panel, .share-query) .qs-sheet { overflow: visible; /* its menus open outside it */ padding: 0; border-radius: 0; background: none; box-shadow: none; }
+:is(.qs-anchor-button, .qs-field, .qs-op, .qs-value, .qs-conn, .qs-group-selected) {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md-on-surface);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.qs-conn.active { border-color: transparent; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+:is(.qs-menu-filter, .qs-input, .query-text-pane-input) {
+  min-height: 48px;
+  padding: 11px 16px;
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md-on-surface);
+  font-size: 16px;
+  line-height: 24px;
+}
+:is(.qs-commit, .qs-add) {
+  min-height: 40px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.qs-add { border: 1px solid var(--md-outline); background: transparent; color: var(--md-primary); }
+:is(.qs-menu:not(.qs-inline-list), .qc-menu, .ctx-submenu-menu) { padding: 4px; border: 0; border-radius: 16px; background: var(--md-surface-container); box-shadow: var(--md-elev-2); }
+:is(.qs-option, .qc-menu button) { min-height: 48px; padding: 0 12px; align-items: center; border-radius: 12px; font: 400 14px/20px var(--ls-font-family); }
+:is(.qs-option-section, .qs-menu-title, .query-text-pane-label) { color: var(--md-on-surface-variant); font: 500 12px/16px var(--ls-font-family); letter-spacing: 0; text-transform: none; }
+.qs-check { min-height: 48px; gap: 12px; padding: 0 12px; font: 400 14px/20px var(--ls-font-family); }
+.qs-select { width: 18px; height: 18px; }
+:is(.qs-row-menu, .qs-row-remove) { min-width: 40px; min-height: 40px; border-radius: 50%; color: var(--md-on-surface-variant); font-size: 20px; }
+:is(.qs-row-menu, .qs-row-remove):active { background: var(--md-state-press); }
+.qc-panel-actions button {
+  min-height: 40px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font: 500 14px/20px var(--ls-font-family);
+}
+.qs-footer { border-color: var(--md-outline-variant); }
 
 /* ── Snackbar and the Help button ─────────────────────────────────────── */
 .toast {
