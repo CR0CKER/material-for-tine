@@ -5,7 +5,7 @@ This page is for changing the theme. For installing it, see the [README](../READ
 ## Files
 
 - `material-for-tine.css`: the theme, with comments. Edit this one.
-- `material-for-tine.compact.css`: the same theme without comments, which people paste into Tine. Don't edit it by hand: `python3 tools/compact.py` writes it from the full file.
+- `material-for-tine.compact.css`: the same theme without comments, which people paste into Tine. Don't edit it by hand: `python3 tools/compact.py` writes it from the full file. It also shortens the theme's own variable names (`--md-surface` becomes `--m8` or similar) and refuses to write 100,000 characters or more: text copied on Android can be cut off there without a message, and the end of the theme is then missing on the phone.
 - `tools/palette.mjs`: prints a Material 3 palette for a seed colour, as a source of values. Its names (`--md-sys-color-*`) aren't the theme's, so copy the values over by hand.
 - `sim/`: the simulator scripts (below). `sim/tine-worktree/` holds the files that turn a Tine checkout into the simulator; they are AGPL-3.0-only like Tine.
 

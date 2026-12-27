@@ -1,4 +1,6 @@
 // Check that the compact CSS parses to the same rules as the full theme (exit 1 if not).
+// The compact file has shorter names for the theme's own variables and fewer spaces, so
+// both sides get their variables numbered in order of appearance and those spaces removed.
 // usage: node check-compact.mjs [full.css] [compact.css]
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -18,7 +20,12 @@ try {
     sheet.replaceSync(css);
     return [...sheet.cssRules].map((rule) => rule.cssText).join("\n").replace(/\s+/g, " ");
   }, fs.readFileSync(file, "utf8"));
-  const full = await parse(fullFile), compact = await parse(compactFile);
+  const normal = (css) => {
+    const names = new Map();
+    return css.replace(/--m(?:[dt]-[\w-]+|\d+)/g, (name) => names.get(name) ?? names.set(name, `--#${names.size}`).get(name))
+      .replace(/([:,;]) +/g, "$1").replace(/ > /g, ">");
+  };
+  const full = normal(await parse(fullFile)), compact = normal(await parse(compactFile));
   if (!full) {
     console.log("FAIL: the full theme has no rules");
     process.exitCode = 1;
