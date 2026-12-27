@@ -552,6 +552,9 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
   .collapse-toggle { width: 48px; height: 32px; }
   .collapse-toggle .triangle { width: 20px; height: 20px; }
   .block-main:has(> .block-controls > .collapse-toggle.has-children) > .block-content-wrapper { padding-inline-end: 48px; }
+  /* A query in a block has a second arrow in its heading, for the very same fold. The
+     row's arrow stays; a query without one (today's sections) keeps its own. */
+  .block-main:has(> .block-controls > .collapse-toggle.has-children) > .block-content-wrapper .query-collapse:not(.query-block .query-block *) { display: none; }
 }
 .today-sections-customize {
   color: var(--md-primary);
@@ -2568,6 +2571,39 @@ label.export-opt-row .export-opt-label { flex: 1 1 0; margin: 0; color: var(--md
   padding-bottom: calc(8px + var(--system-inset-bottom, 0px));
   background: var(--md-surface-container-low);
 }
+/* Favorites and Recent fold open and closed. Tine adds or removes the whole list
+   at once, so the section's height follows a number that moves smoothly: rows
+   of 44px, counted here (Recent shows 10; more than 14 don't fit on a screen).
+   While the list is new, the rows below cover the part that isn't open yet; once it
+   is gone, its space closes. */
+@media (prefers-reduced-motion: no-preference) {
+  .app-container[data-mobile-drawer-mode="true"] .nav-contents > .nav-section:has(> [data-sidebar-section]) {
+    --mt-rows: 0;
+    --mt-list-now: calc(var(--mt-rows) * 44px);
+    --mt-list-shown: var(--mt-list-now);
+    transition: --mt-list-shown 250ms var(--md-ease);
+    padding-bottom: max(0px, var(--mt-list-shown) - var(--mt-list-now));
+    &:has(.nav-page:nth-child(1)) { --mt-rows: 1; }
+    &:has(.nav-page:nth-child(2)) { --mt-rows: 2; }
+    &:has(.nav-page:nth-child(3)) { --mt-rows: 3; }
+    &:has(.nav-page:nth-child(4)) { --mt-rows: 4; }
+    &:has(.nav-page:nth-child(5)) { --mt-rows: 5; }
+    &:has(.nav-page:nth-child(6)) { --mt-rows: 6; }
+    &:has(.nav-page:nth-child(7)) { --mt-rows: 7; }
+    &:has(.nav-page:nth-child(8)) { --mt-rows: 8; }
+    &:has(.nav-page:nth-child(9)) { --mt-rows: 9; }
+    &:has(.nav-page:nth-child(10)) { --mt-rows: 10; }
+    &:has(#sidebar-favorites-list > .nav-page:nth-child(11)) { --mt-rows: 11; }
+    &:has(#sidebar-favorites-list > .nav-page:nth-child(12)) { --mt-rows: 12; }
+    &:has(#sidebar-favorites-list > .nav-page:nth-child(13)) { --mt-rows: 13; }
+    &:has(#sidebar-favorites-list > .nav-page:nth-child(14)) { --mt-rows: 14; }
+    &:has(> * > .nav-fav-add-group) { --mt-list-now: calc(var(--mt-rows) * 44px + 40px); }
+    > [id] {
+      margin-bottom: min(0px, var(--mt-list-shown) - var(--mt-list-now));
+      clip-path: inset(-8px -8px max(-8px, var(--mt-list-now) - var(--mt-list-shown)));
+    }
+  }
+}
 /* Rises from the bottom, drops when it closes (as the right sheet). */
 .app-container.app-container[data-mobile-drawer-mode="true"] [data-mobile-drawer-panel="left"][data-drawer-motion="open"]:not([style*="transform"]) { transition: translate 250ms cubic-bezier(.05, .7, .1, 1); }
 .app-container.app-container[data-mobile-drawer-mode="true"] [data-mobile-drawer-panel="left"][data-drawer-motion="closing"]:not([style*="transform"]) {
@@ -2919,6 +2955,7 @@ label.export-opt-row .export-opt-label { flex: 1 1 0; margin: 0; color: var(--md
 
 } /* @media (pointer: coarse) */
 
-/* Copy / export's resize (see .export-opts); a registered number can move smoothly. */
+/* Copy / export's resize (see .export-opts) and the menu's sections; a registered value can move smoothly. */
 @property --mt-export-now { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --mt-export-shown { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --mt-list-shown { syntax: "<length>"; inherits: true; initial-value: 0px; }

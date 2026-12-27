@@ -151,6 +151,65 @@ try {
   await page.locator(".mobile-drawer-settings").tap();
   check("Menu: the gear opens Settings", await page.locator(".settings-modal").waitFor({ timeout: 3000 }).then(() => true, () => false));
 
+  // Favorites and Recent in a short menu: where the sheet's header, Recent and Pages are
+  // before a tap on the section, right after it (laid out at once), and when all is still.
+  {
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(e.message));
+    await load(p);
+    await p.evaluate(async () => {
+      const favorites = await import("/src/favorites.ts"), ui = await import("/src/ui.ts");
+      ui.setRightSidebarOpen(false); // a page starts with the panel as it was left
+      for (const name of ["Finances", "Tine", "A1"]) if (!favorites.isFavorite?.(name)) favorites.toggleFavorite(name);
+      ui.setRecentPages(Array.from({ length: 4 }, (_, i) => ({ name: "Recent " + i, kind: "page" })));
+    });
+    await p.locator('.mobile-navigation-toolbar .icon-btn[title^="Toggle sidebar"]').tap();
+    await p.waitForSelector(MENU[1]);
+    await p.waitForTimeout(500); // the slide in
+    for (const [section, title] of [["favorites", "Favorites"], ["recent", "Recent"]]) for (const does of ["folds", "opens"]) {
+      const seen = await p.evaluate(async (section) => {
+        const at = () => [".left-sidebar-inner > .sidebar-header", '[data-sidebar-section="recent"]', ".nav-all-pages-open"]
+          .map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top));
+        const button = document.querySelector(`.nav-section-header[data-sidebar-section="${section}"]`);
+        const before = at();
+        button.click();
+        const after = at();
+        await new Promise((r) => setTimeout(r, 500));
+        const height = (e) => e?.getBoundingClientRect().height ?? 0;
+        return { before, after, still: at(), spare: Math.round(height(button.parentElement) - height(button) - height(button.nextElementSibling)) };
+      }, section);
+      // spare: a hairline and its gap at most, or the section kept space (or lost some).
+      check(`Menu: ${title} ${does} without a jump`, Math.abs(seen.still[0] - seen.before[0]) > 80 && seen.after.every((y, i) => near(y, seen.before[i], 8)) && seen.spare >= 0 && seen.spare <= 5, seen);
+    }
+    await p.close();
+  }
+
+  // A query in a block: one arrow, at the end of the row, that folds and opens the results.
+  {
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(e.message));
+    await load(p);
+    await p.evaluate(async (module) => {
+      const { setRightSidebarOpen } = await import("/src/ui.ts"), { setRaw } = await import(module);
+      setRightSidebarOpen(false);
+      setRaw(document.querySelector("[data-block-id]").dataset.blockId, "{{query (task TODO DOING)}}");
+    }, "/src/document/edits/blocks.ts");
+    await p.waitForSelector(".query-collapse", { state: "attached" });
+    await p.waitForTimeout(500);
+    await p.screenshot({ path: `${out}/query.png` });
+    const seen = await p.evaluate(async () => {
+      const row = () => document.querySelector(".query-collapse").closest(".block-main"); // Tine redraws it
+      const state = () => ({ own: row().querySelector(".query-collapse").getClientRects().length, folded: row().parentElement.classList.contains("collapsed"), height: Math.round(row().querySelector(".query-block").getBoundingClientRect().height) });
+      const seen = [state()];
+      for (let i = 0; i < 2; i++) { row().querySelector(":scope > .block-controls > .collapse-toggle").click(); await new Promise((r) => setTimeout(r, 400)); seen.push(state()); }
+      return seen;
+    });
+    const [open, folded, again] = seen;
+    check("A query in a block has only the row's arrow", seen.every((s) => s.own === 0), seen);
+    check("The row's arrow folds and opens a query", !open.folded && folded.folded && folded.height < open.height && !again.folded && again.height === open.height, seen);
+    await p.close();
+  }
+
   // Dialogs, pickers and menus: each opened on its own page, then measured.
   const surfaces = [
     ["Copy / export", ".export-modal", (id) => import("/src/ui.ts").then((ui) => ui.openExportModal([id])), true],
