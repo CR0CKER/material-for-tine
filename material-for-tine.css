@@ -322,12 +322,13 @@ html[data-theme] body { background: var(--md-surface); }
 /* While the keyboard's editing toolbar replaces the row, so do these. */
 :root:where(:has(.app-container[data-mobile-drawer-mode="true"]))[data-mobile-editing-dock]:has(.mobile-navigation-toolbar) .topbar .topbar-right > :is([data-toolbar-action="journals"], [data-toolbar-action="calendar"], [data-toolbar-action="right-sidebar"]) { display: none !important; }
 
-/* The calendar opens as a card just above the row, centred. */
+/* The calendar opens as a card just above the row, centred. !important: since
+   0.10.0-beta.4 Tine writes its own place (the top right corner) inline. */
 :root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .calendar-jump-pop {
-  top: auto;
-  bottom: calc(var(--system-inset-bottom) + var(--mobile-navigation-height) + 8px);
-  left: 0;
-  right: 0;
+  top: auto !important;
+  bottom: calc(var(--system-inset-bottom) + var(--mobile-navigation-height) + 8px) !important;
+  left: 0 !important;
+  right: 0 !important;
   margin: 0 auto;
   width: min(328px, calc(100vw - 16px));
 }

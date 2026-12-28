@@ -94,6 +94,19 @@ try {
   }
   check("Navigation bar icons are one even colour", brightest.Menu > 120 && Object.values(brightest).every((v) => near(v, brightest.Menu, 3)), brightest);
 
+  // The calendar opens above the bar, centred. Tine Beta 4 writes its own place on it inline.
+  await page.locator('.topbar [data-toolbar-action="calendar"]').tap();
+  await page.waitForSelector(".calendar-jump-pop");
+  await page.waitForTimeout(500);
+  await shot("calendar");
+  s = await page.evaluate(() => {
+    const r = document.querySelector(".calendar-jump-pop").getBoundingClientRect();
+    return { left: r.left, right: innerWidth - r.right, top: r.top, gap: document.querySelector(".mobile-navigation-toolbar").getBoundingClientRect().top - r.bottom };
+  });
+  check("The calendar opens just above the bar, centred", near(s.gap, 8, 2) && near(s.left, s.right, 1) && s.left >= 0 && s.top >= 0, s);
+  await page.touchscreen.tap(200, 60);
+  check("A tap above the calendar closes it", await closes([".calendar-jump-pop"]));
+
   // Panel sheet
   await page.evaluate(async () => { (await import("/src/ui.ts")).openPageInSidebar("Tine"); });
   await setPanel(true);

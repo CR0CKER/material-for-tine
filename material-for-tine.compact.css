@@ -49,7 +49,7 @@ html[data-theme] body{background:var(--m10)}
 :root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar .topbar-right>:not([data-toolbar-action="journals"],[data-toolbar-action="calendar"],[data-toolbar-action="right-sidebar"],.dp-overlay){display:none !important}
 :root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .topbar .topbar-right>:is([data-toolbar-action="journals"],[data-toolbar-action="calendar"],[data-toolbar-action="right-sidebar"]){position:fixed;width:var(--m35);display:flex !important;order:0 !important}
 :root:where(:has(.app-container[data-mobile-drawer-mode="true"]))[data-mobile-editing-dock]:has(.mobile-navigation-toolbar) .topbar .topbar-right>:is([data-toolbar-action="journals"],[data-toolbar-action="calendar"],[data-toolbar-action="right-sidebar"]){display:none !important}
-:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .calendar-jump-pop{top:auto;bottom:calc(var(--system-inset-bottom) + var(--mobile-navigation-height) + 8px);left:0;right:0;margin:0 auto;width:min(328px,calc(100vw - 16px))}
+:root:where(:has(.app-container[data-mobile-drawer-mode="true"])):has(.mobile-navigation-toolbar) .calendar-jump-pop{top:auto !important;bottom:calc(var(--system-inset-bottom) + var(--mobile-navigation-height) + 8px) !important;left:0 !important;right:0 !important;margin:0 auto;width:min(328px,calc(100vw - 16px))}
 .page-title,
 .page-title.journal-title{font-family:var(--ls-font-family);font-weight:400;letter-spacing:0}
 .page-title.journal-title{font-size:20px;line-height:28px}
