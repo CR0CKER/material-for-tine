@@ -37,7 +37,7 @@ try {
     await p.waitForLoadState("networkidle");
   };
   await load(page);
-  await page.evaluate(async () => { (await import("/src/navSettings.ts")).setMobileNavigationAtBottom(true); });
+  await page.evaluate(async () => { (await import("/src/prefs/navSettings.ts")).setMobileNavigationAtBottom(true); });
   await load(page);
   await page.locator(".toast-close").first().click({ timeout: 800 }).catch(() => {});
   await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
@@ -94,7 +94,7 @@ try {
   }
   check("Navigation bar icons are one even colour", brightest.Menu > 120 && Object.values(brightest).every((v) => near(v, brightest.Menu, 3)), brightest);
 
-  // The calendar opens above the bar, centred. Tine Beta 4 writes its own place on it inline.
+  // The calendar opens above the bar, centred. Tine writes its own place on it inline.
   await page.locator('.topbar [data-toolbar-action="calendar"]').tap();
   await page.waitForSelector(".calendar-jump-pop");
   await page.waitForTimeout(500);
@@ -107,8 +107,18 @@ try {
   await page.touchscreen.tap(200, 60);
   check("A tap above the calendar closes it", await closes([".calendar-jump-pop"]));
 
+  // Search covers the whole screen, and its back arrow closes it.
+  await page.locator(".mobile-navigation-toolbar [data-search-trigger]").tap();
+  await page.waitForSelector(".switcher");
+  await page.waitForTimeout(300);
+  await shot("search");
+  s = await page.evaluate(() => { const r = document.querySelector(".switcher").getBoundingClientRect(); return { left: r.left, top: r.top, right: innerWidth - r.right, bottom: innerHeight - r.bottom }; });
+  check("Search covers the whole screen", Object.values(s).every((v) => near(v, 0, 1)), s);
+  await page.touchscreen.tap(32, 36);
+  check("Search: the back arrow closes it", await closes([".switcher"]));
+
   // Panel sheet
-  await page.evaluate(async () => { (await import("/src/ui.ts")).openPageInSidebar("Tine"); });
+  await page.evaluate(async () => { (await import("/src/ui.ts")).openWrittenSidebar("Tine"); });
   await setPanel(true);
   s = await sheet(PANEL); await shot("r1");
   check("Panel opens at 62% of the screen with round corners", near(s.top, vh * .38) && s.scroll === 0 && s.radius === "28px", s);
@@ -146,6 +156,11 @@ try {
   await page.waitForSelector(".graph-switch-menu");
   const menu = await page.evaluate(() => { const r = document.querySelector(".graph-switch-menu").getBoundingClientRect(); return { top: r.y, bottom: r.bottom }; });
   check("Menu: the graph list fits on the screen", menu.top >= 0 && menu.bottom <= vh, menu);
+  s = await page.evaluate(() => {
+    const m = document.querySelector(".graph-switch-menu"), left = (e) => Math.round(e.getBoundingClientRect().left);
+    return { menu: left(m), button: left(document.querySelector(".graph-switch-btn")), rows: [...m.querySelectorAll(".ctx-item")].map((e) => e.clientHeight) };
+  });
+  check("Menu: the graph list starts at its button's edge, one line per row", near(s.menu, s.button, 1) && s.rows.every((h) => h === s.rows[0]), s);
   await page.touchscreen.tap(390, 700);
   await page.locator(".graph-switch-backdrop").waitFor({ state: "detached" });
   await page.touchscreen.tap(200, 60);
@@ -229,6 +244,8 @@ try {
     ["Share", ".share-dialog", () => import("/src/shareState.ts").then((m) => m.openShareDialog({ page: "Tine" })), true],
     ["Page properties", ".page-props-panel", () => import("/src/ui.ts").then((ui) => ui.openPageProps("Tine", 380, 120)), true],
     ["The app link question", ".link-scheme-prompt, .graph-name-prompt", () => import("/src/linkSchemePrompt.ts").then((m) => { m.askLinkScheme("obsidian", "obsidian://open?vault=Notes", () => true); }), false],
+    ["The formula editor", ".formula-editor", (id) => import("/src/ui.ts").then((ui) => ui.openFormulaEditor({ mode: "add", ownerId: id, x: 100, y: 300, expr: "", formulas: [], fields: [] })), true],
+    ["The CSS editor", ".css-editor", () => import("/src/prefs/cssEditor.ts").then((m) => m.openCssEditor(true, () => {})), true],
     ["The date picker", ".date-picker", (id) => import("/src/ui.ts").then((ui) => ui.openDatePicker(id, "scheduled", 60, 200)), false],
     ["The block menu", ".ctx-menu", (id) => import("/src/ui.ts").then((ui) => ui.openContextMenu(120, 200, id)), false],
   ];
@@ -249,6 +266,7 @@ try {
     }, selector);
     check(`${name} fits the screen, nothing cut off`, seen.left >= 0 && seen.right >= 0 && seen.top >= 0 && seen.bottom >= 0 && seen.sideways <= 0 && !seen.cut, seen);
     check(`${name} has no checkboxes in Android's own look`, seen.native === 0, seen);
+    if (name === "The app link question") check(`${name} is centred`, near(seen.top, seen.bottom, 2) && near(seen.left, seen.right, 1) && seen.left >= 16, seen);
     if (sheet) check(`${name} is a bottom sheet`, near(seen.bottom, 0, 1) && near(seen.left, 0, 1), seen);
     if (name === "Copy / export") for (const format of ["OPML", "Text"]) {
       // The sheet, the format buttons, the level list and the options: where they are
@@ -260,8 +278,9 @@ try {
         [...document.querySelectorAll(".export-indent-btn")].find((b) => b.textContent.trim() === format).click();
         const after = at();
         await new Promise((r) => setTimeout(r, 600));
-        return { before, after, still: at() };
+        return { before, after, still: at(), below: Math.round(innerHeight - document.querySelector(".export-modal").getBoundingClientRect().bottom) };
       }, format);
+      check(`${name} stays at the bottom for ${format}`, near(seen.below, 0, 1), seen);
       check(`${name} changes height for ${format} without a jump`, Math.abs(seen.still[0] - seen.before[0]) > 40 && seen.after.every((y, i) => near(y, seen.before[i], 8)), seen);
     }
     await p.close();

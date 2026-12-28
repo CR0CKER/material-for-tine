@@ -18,6 +18,7 @@ This page is for changing the theme. For installing it, see the [README](../READ
 - Two tiny embedded fonts: one draws the audio player's play and pause (Android shows Tine's "⏸" as a coloured emoji), the other ("Mt Sort") turns All pages' "▾"/"▴" sort arrows into Material arrows.
 - All pages: the page scrolls as one, the sort bar is `position: sticky`, and the journals toggle is anchored to it with CSS anchor positioning (behind `@supports`). Tine assumes 32px rows, so the list is enlarged with `zoom: 1.75` instead of taller rows.
 - Block highlights (`background-color::`) are matched by Tine's inline rgba value and redrawn as a tint with a 3px bar.
+- Tine draws every popup in a `.floating-box` at the end of `<body>` and writes its place and size inline (since 0.10.0-beta.4). So a popup can't be styled through the element it was opened from, and a place or size of the theme's own needs `!important`. The rule for the sheets and the search view is above "Dialogs and Settings".
 - The theme targets Tine's class names. A Tine update can rename them: check the theme after each update.
 
 ## The simulator
@@ -26,7 +27,7 @@ There is no need for an Android emulator. Tine's web UI runs in Chromium, the en
 
 ### Setting it up
 
-1. Check out Tine at the version the theme targets (now `v0.10.0-beta.2`) and install its dependencies (`npm install`, plus `npx playwright install chromium`).
+1. Check out Tine at the version the theme targets (now `v0.10.0-beta.4`) and install its dependencies (`npm install`, plus `npx playwright install chromium`).
 2. Copy the contents of `sim/tine-worktree/` into the checkout and run `git apply mock.patch` there. The patch makes the mock's Settings → Appearance → Custom CSS → **Edit global CSS** read and save the theme file itself, as on the phone. Each save keeps the previous version as `material-for-tine.css.bak`. Without the patch, the mock pretends to save and throws the text away.
 3. Start it from the checkout:
 
@@ -44,13 +45,14 @@ The scripts in `sim/` use the checkout's Playwright: set `TINE_DIR` to its path 
 Run both before a pull request. Each exits with 1 when something is wrong. [CI](../.github/workflows/ci.yml) runs them on every push and pull request, against a fresh Tine checkout at the targeted version, together with the compact-file check and Tine's layout check with the theme.
 
 - `node sim/check-compact.mjs`: the compact CSS parses the same as the full theme. It fails if `tools/compact.py` wasn't run after an edit.
-- `node sim/test-sheets.mjs [css]`: drags the Menu and Panel sheets with simulated touches and checks where they end up, plus the folding of Favorites and Recent (no jump), the arrow of a query in a block, the dialogs (Copy / export, Share, Page properties, a question, the date picker, the block menu: on the screen, nothing cut off, no Android checkboxes), the navigation bar icons (one even colour) and the play/pause font. It needs the simulator running.
+- `node sim/test-sheets.mjs [css]`: drags the Menu and Panel sheets with simulated touches and checks where they end up, plus the folding of Favorites and Recent (no jump), the arrow of a query in a block, the dialogs (Copy / export, Share, Page properties, a question, the date picker, the formula and CSS editors, the block menu: on the screen, in their place, nothing cut off, no Android checkboxes), the calendar, the search view, the graph menu, the navigation bar icons (one even colour) and the play/pause font. It needs the simulator running.
 
-Two copies of Tine's own `scripts/check-mobile-layout.mjs` (copied into the checkout's `scripts/` in step 2) check the outline geometry and the touch paths for bullets, fold arrows and text. Run them from the checkout; both should pass:
+Two copies of Tine's own `scripts/check-mobile-layout.mjs` (copied into the checkout's `scripts/` in step 2) check the outline geometry and the touch paths for bullets, fold arrows and text. Tine's own script fails in 0.10.0-beta.4 because its test page skips a startup step (`installRenderSlots`); the copies add it. They print two "No browser backend installed" errors, which don't matter. Run them from the checkout, one after the other (they use the same port); both should pass:
 
 ```bash
+export MATERIAL_CSS=/path/to/material-for-tine/material-for-tine.css
 node scripts/check-mobile-layout.stock.mjs
-EXTRA_CSS=/path/to/material-for-tine/material-for-tine.css node scripts/check-mobile-layout.material.mjs
+EXTRA_CSS=$MATERIAL_CSS node scripts/check-mobile-layout.material.mjs
 ```
 
 ### Screenshots and measurements

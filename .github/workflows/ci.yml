@@ -15,7 +15,7 @@ concurrency:
 
 env:
   # The Tine version the theme targets (docs/development.md).
-  TINE_REF: v0.10.0-beta.2
+  TINE_REF: v0.10.0-beta.4
 
 jobs:
   theme:

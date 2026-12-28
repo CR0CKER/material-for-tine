@@ -1,5 +1,5 @@
 /* Material for Tine: a Material 3 look for Tine on Android.
-   Built against Tine Beta 0.10.0-beta.2. Paste into Settings → Appearance → Custom CSS →
+   Built against Tine Beta 0.10.0-beta.4. Paste into Settings → Appearance → Custom CSS →
    Edit global CSS (device CSS: stays on the phone, never in the graph).
    Every rule sits inside @media (pointer: coarse), so the same text does
    nothing on a desktop with a mouse. Colours: GNOME Adwaita's neutral
@@ -202,14 +202,6 @@ html[data-theme] body { background: var(--md-surface); }
   .topbar .topbar-overflow [data-topbar-overflow-action="back"],
   .topbar .topbar-overflow [data-topbar-overflow-action="right-sidebar"],
   .topbar .topbar-overflow .topbar-overflow-sep { display: none; }
-  .topbar .topbar-overflow-menu {
-    inset-inline-end: 8px;
-    min-width: min(200px, calc(100% - 16px));
-    max-width: calc(100% - 16px);
-    max-height: calc(100vh - var(--ls-headbar-height) - 16px);
-    overflow-y: auto;
-    box-sizing: border-box;
-  }
 }
 
 /* Workspace switcher as an M3 assist chip. */
@@ -784,12 +776,14 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
 }
 .app-container[data-mobile-drawer-mode="true"] .graph-switch-btn:active { background: var(--md-state-press); }
 .app-container[data-mobile-drawer-mode="true"] .graph-switch-icon { width: 20px; height: 20px; flex: 0 0 20px; }
-.app-container[data-mobile-drawer-mode="true"] .graph-switch .graph-switch-menu {
-  inset-inline-end: auto;
+/* The graph menu starts at its button's edge and is as wide as its longest line
+   (Tine puts it 6px further in and no wider than the button). */
+.ctx-menu.graph-switch-menu {
   width: max-content;
-  min-width: 100%;
-  max-width: calc(100vw - 48px);
+  min-width: calc(var(--anchor-width) + 12px);
+  translate: -6px 4px;
 }
+:root[dir="rtl"] .ctx-menu.graph-switch-menu { translate: 6px 4px; }
 
 /* Right sheet header. */
 .right-sidebar-header {
@@ -991,7 +985,6 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
 /* Scheduled and Deadline: centred over a scrim, wide enough for seven days
    (Tine gives it 284px beside the date, which cut Sunday off). */
 .dp-overlay:has(> .date-picker:not(.calendar-jump-pop)) {
-  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1041,7 +1034,6 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.graph-switch .graph-switch-menu { inset-inline-start: 0; inset-inline-end: 0; }
 .topbar-overflow-sep { margin: 8px 0; background: var(--md-outline-variant); }
 
 /* The block menu: taller than a phone, so it scrolls (not with a submenu, which
@@ -1091,6 +1083,18 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
 .switcher-footer { display: none; }
 /* Nothing typed and nothing recent: just the field, no empty band below it. */
 .switcher:not(:has(.switcher-row)) .switcher-results { display: none; }
+
+/* Tine writes a popup's place and size on it inline and moves it to the end of the
+   page. The sheets and the search view are laid out by their overlay instead: at
+   the bottom, or over the whole screen, also when what is in them grows or
+   shrinks. */
+:is(.page-props-panel, .formula-editor, .switcher, .audio-panel, .share-dialog, .css-editor, .export-modal:has(> .export-head)).floating-box {
+  position: static;
+  z-index: auto;
+  align-self: auto !important;
+  max-height: 100% !important;
+}
+:is(.page-props-panel, .formula-editor).floating-box { max-width: 640px !important; }
 
 /* ── Dialogs and Settings ─────────────────────────────────────────────── */
 .modal-overlay { background: rgba(0, 0, 0, .32); }
@@ -1349,7 +1353,6 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
    box ignores them). Fields are outlined with the name in the border, as in
    Settings; Public is a switch. The title and Done stay in view. */
 .pp-overlay {
-  z-index: 100; /* over the Search button */
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1539,7 +1542,7 @@ html[data-theme] { -webkit-tap-highlight-color: var(--md-state-press); }
   color: var(--md-on-accent-bg);
 }
 /* Rows with their own gap. */
-:is(.share-choice, .query-export-ack, .ref-export-row, .qs-check, form.export-modal > label) > input { margin: 0; }
+:is(.share-choice, .query-export-ack, .ref-export-row, .qs-check, .export-modal > form > label) > input { margin: 0; }
 :where(input[type="checkbox"]:checked) { border-color: var(--md-accent-bg); background: var(--md-accent-bg); }
 :where(input[type="checkbox"]:checked)::before {
   content: "";
@@ -1638,11 +1641,11 @@ label.export-opt-row:has(> select)::after {
 .export-opt-row select option { background: var(--md-surface-container-high); }
 
 /* ── Dialogs with a short question: centred ───────────────────────────── */
-.modal-overlay:has(> :is(form.export-modal, .tine-link-choice, .tine-rename-alias-dialog, .unsaved-recovery-panel, .query-advanced-modal)) {
+.modal-overlay:has(> .export-modal > form, > :is(.tine-link-choice, .tine-rename-alias-dialog, .unsaved-recovery-panel, .query-advanced-modal)) {
   align-items: center;
   padding: calc(var(--overlay-inset-top, 0px) + 24px) 24px calc(var(--overlay-inset-bottom, 0px) + 24px);
 }
-:is(form.export-modal, .tine-link-choice, .tine-rename-alias-dialog, .unsaved-recovery-panel, .query-advanced-modal) {
+:is(.export-modal:has(> form), .tine-link-choice, .tine-rename-alias-dialog, .unsaved-recovery-panel, .query-advanced-modal) {
   width: 100%;
   max-width: 560px;
   max-height: 100%;
@@ -1658,25 +1661,25 @@ label.export-opt-row:has(> select)::after {
   color: var(--md-on-surface-variant);
   font: 400 14px/20px var(--ls-font-family);
 }
-form.export-modal.graph-name-prompt { width: 100%; }
-form.export-modal { gap: 16px; }
-form.export-modal > :not(.export-head) { flex: none; }
-:is(form.export-modal .export-head, .tine-link-choice h2, .tine-rename-alias-dialog h2, .unsaved-recovery-panel h2, .query-advanced-header h2) {
+.export-modal.graph-name-prompt { width: 100%; }
+.export-modal:has(> form) { gap: 16px; }
+.export-modal > form > :not(.export-head) { flex: none; }
+:is(.export-modal > form > .export-head, .tine-link-choice h2, .tine-rename-alias-dialog h2, .unsaved-recovery-panel h2, .query-advanced-header h2) {
   margin: 0 0 16px;
   overflow-wrap: anywhere;
   color: var(--md-on-surface);
   font: 400 24px/32px var(--ls-font-family);
 }
-form.export-modal .export-head { margin: 0; }
+.export-modal > form > .export-head { margin: 0; }
 :is(.tine-rename-alias-dialog, .unsaved-recovery-panel) h3 { margin: 0 0 8px; color: var(--md-on-surface); font: 500 16px/24px var(--ls-font-family); }
-form.export-modal > p,
+.export-modal > form > p,
 :is(.tine-link-choice, .tine-rename-alias-dialog, .unsaved-recovery-panel) p { margin: 0 0 16px; }
-form.export-modal > p { margin: 0; padding: 0; opacity: 1; overflow-wrap: anywhere; font: inherit; }
-form.export-modal > .graph-name-error,
-form.export-modal > [role="alert"] { color: var(--md-error); }
+.export-modal > form > p { margin: 0; padding: 0; opacity: 1; overflow-wrap: anywhere; font: inherit; }
+.export-modal > form > .graph-name-error,
+.export-modal > form > [role="alert"] { color: var(--md-error); }
 .link-scheme-target { color: var(--md-on-surface); }
 .graph-name-field { gap: 8px; padding: 0; color: var(--md-on-surface-variant); font: 400 12px/16px var(--ls-font-family); }
-form.export-modal > label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 12px; min-height: 48px; color: var(--md-on-surface); }
+.export-modal > form > label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 12px; min-height: 48px; color: var(--md-on-surface); }
 .tine-link-roots { display: grid; gap: 8px; margin-bottom: 16px; }
 .tine-rename-alias-choice { margin-top: 24px; }
 :is(.tine-link-choice, .tine-rename-alias-dialog) button { max-width: 100%; text-align: center; }
@@ -1688,7 +1691,7 @@ form.export-modal > label:has(> input[type="checkbox"]) { display: flex; align-i
 .unsaved-recovery-entry { border-color: var(--md-outline-variant); }
 
 /* ── Dialogs with more in them: bottom sheets, like Properties ─────────── */
-.modal-overlay:has(> :is(div.export-modal, .share-dialog)),
+.modal-overlay:has(> .export-modal > .export-head, > .share-dialog),
 .formula-editor-overlay {
   display: flex;
   align-items: flex-end;
@@ -1696,8 +1699,8 @@ form.export-modal > label:has(> input[type="checkbox"]) { display: flex; align-i
   padding: calc(var(--overlay-inset-top, 0px) + 24px) 0 0;
   box-sizing: border-box;
 }
-.formula-editor-overlay { z-index: 100; background: rgba(0, 0, 0, .32); }
-:is(div.export-modal, .settings-modal.share-dialog, .formula-editor) {
+.formula-editor-overlay { background: rgba(0, 0, 0, .32); }
+:is(.export-modal:has(> .export-head), .settings-modal.share-dialog, .formula-editor) {
   position: static;
   width: 100%;
   max-width: 640px;
@@ -1710,7 +1713,7 @@ form.export-modal > label:has(> input[type="checkbox"]) { display: flex; align-i
   box-shadow: var(--md-elev-2);
   color: var(--md-on-surface);
 }
-:is(div.export-modal, .formula-editor) {
+:is(.export-modal:has(> .export-head), .formula-editor) {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1720,13 +1723,13 @@ form.export-modal > label:has(> input[type="checkbox"]) { display: flex; align-i
   scrollbar-width: none;
   font: 400 14px/20px var(--ls-font-family);
 }
-:is(div.export-modal, .formula-editor) > * { flex: none; }
-div.export-modal > .export-preview { flex: 0 1 200px; }
+:is(.export-modal:has(> .export-head), .formula-editor > form) > * { flex: none; }
+.export-modal > .export-preview { flex: 0 1 200px; }
 @media (prefers-reduced-motion: no-preference) {
-  .modal-overlay:has(> :is(div.export-modal, .share-dialog)), .formula-editor-overlay { animation: mt-props-scrim 200ms linear; }
-  :is(div.export-modal, .share-dialog, .formula-editor) { animation: mt-props-rise 250ms cubic-bezier(.05, .7, .1, 1); }
+  .modal-overlay:has(> .export-modal > .export-head, > .share-dialog), .formula-editor-overlay { animation: mt-props-scrim 200ms linear; }
+  :is(.export-modal:has(> .export-head), .share-dialog, .formula-editor) { animation: mt-props-rise 250ms cubic-bezier(.05, .7, .1, 1); }
 }
-div.export-modal > .export-head,
+.export-modal > .export-head,
 .formula-editor-head {
   position: sticky;
   z-index: 2;
@@ -1738,8 +1741,8 @@ div.export-modal > .export-head,
   font: 400 22px/28px var(--ls-font-family);
 }
 .export-head .export-count { display: block; margin: 0; color: var(--md-on-surface-variant); font: 400 14px/20px var(--ls-font-family); }
-div.export-modal > .dialog-actions,
-.formula-editor > .dialog-actions,
+.export-modal > .dialog-actions,
+.formula-editor .dialog-actions,
 .share-dialog .share-foot {
   position: sticky;
   z-index: 2;
@@ -2528,7 +2531,6 @@ label.export-opt-row .export-opt-label { flex: 1 1 0; margin: 0; color: var(--md
   color: var(--md-on-surface);
 }
 .app-container[data-mobile-drawer-mode="true"] .graph-switch-caret { transform: none; }
-.app-container[data-mobile-drawer-mode="true"] .graph-switch .graph-switch-menu { top: calc(100% + 4px); bottom: auto; }
 .app-container[data-mobile-drawer-mode="true"] .mobile-drawer-settings {
   position: sticky;
   z-index: 4;

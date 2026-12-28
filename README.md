@@ -26,7 +26,7 @@ It is a single CSS file that you paste into Tine's settings. No app to install, 
 
 ## Requirements
 
-- **Tine Beta 0.10.0-beta.2** on Android (`page.tine.beta`, from the APK on [Tine's releases page](https://github.com/martinkoutecky/tine/releases)). It isn't built for the Play Store version (0.9.3): its layout differs.
+- **Tine Beta 0.10.0-beta.4** on Android (`page.tine.beta`, from the APK on [Tine's releases page](https://github.com/martinkoutecky/tine/releases)). It isn't built for the Play Store version (0.9.3): its layout differs.
 - A recent **Android System WebView**. Two details need CSS anchor positioning (Chrome 125 and later): the journals toggle staying in All pages' sort bar, and the place of the Table button. On an older WebView, Tine's own arrangement stays for those two.
 
 ## Install

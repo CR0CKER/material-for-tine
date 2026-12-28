@@ -59,7 +59,7 @@ for (const scheme of schemes) {
       await page.waitForTimeout(1500);
       // dismiss the "New: in-app Guide" toast so it doesn't cover content
       if (name !== "toast") await page.locator(".toast button[aria-label*='ismiss' i], .toast-close, [class*='toast'] [aria-label*='close' i]").first().tap({ timeout: 800 }).catch(() => {});
-      if (process.env.NAVBOTTOM) { await page.evaluate(async () => { const nav = await import("/src/navSettings.ts"); nav.setMobileNavigationAtBottom(true); }); await page.waitForTimeout(400); await page.reload(); await page.waitForSelector(".block-content", { timeout: 20000 }); await page.waitForTimeout(1500); if (name !== "toast") await page.locator(".toast-close").first().click({ timeout: 800 }).catch(() => {}); }
+      if (process.env.NAVBOTTOM) { await page.evaluate(async () => { const nav = await import("/src/prefs/navSettings.ts"); nav.setMobileNavigationAtBottom(true); }); await page.waitForTimeout(400); await page.reload(); await page.waitForSelector(".block-content", { timeout: 20000 }); await page.waitForTimeout(1500); if (name !== "toast") await page.locator(".toast-close").first().click({ timeout: 800 }).catch(() => {}); }
       if (scheme === "dark") await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
       await inject(page);
       await actions[name](page);

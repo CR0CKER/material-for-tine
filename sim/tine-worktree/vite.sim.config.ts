@@ -1,6 +1,6 @@
-// Local simulator config (untracked, Tine Beta 0.10.0-beta.2): Tine's config
+// Local simulator config (untracked, Tine Beta 0.10.0-beta.4): Tine's config
 // minus the PDF decoder plugin (needs Emscripten; PDFs won't render). With the
-// local src/mock*.ts patch, Settings → Custom CSS → Edit global CSS reads and
+// local src/backends/mock.ts patch, Settings → Custom CSS → Edit global CSS reads and
 // saves the file named by MATERIAL_CSS (device CSS).
 import crypto from "node:crypto";
 import fs from "node:fs";

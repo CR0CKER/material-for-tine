@@ -278,7 +278,7 @@ async function verifyCheckboxes(browser) {
     configureServer(server) {
       server.middlewares.use("/__mobile-checkbox", (_request, response) => {
         response.setHeader("Content-Type", "text/html");
-        response.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><script type="module" src="/scripts/fixtures/mobile-checkbox.tsx"></script>');
+        response.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><script type="module" src="/src/shell/installRenderSlots.ts"></script><script type="module" src="/scripts/fixtures/mobile-checkbox.tsx"></script>');
       });
     },
   }] });

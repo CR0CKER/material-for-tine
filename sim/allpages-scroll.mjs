@@ -13,10 +13,12 @@ const ctx = await browser.newContext({ ...devices["Pixel 7"], colorScheme: schem
 const page = await ctx.newPage();
 await page.goto(process.env.TINE_URL ?? "http://localhost:5199/?platform=android");
 await page.waitForSelector(".app-container", { timeout: 20000 });
-if (process.env.NAVBOTTOM) { await page.evaluate(async () => (await import("/src/navSettings.ts")).setMobileNavigationAtBottom(true)); await page.reload({ waitUntil: "commit" }); await page.waitForFunction(() => document.querySelector(".app-container \.main-content"), null, { timeout: 30000 }); await page.waitForTimeout(1500); }
+if (process.env.NAVBOTTOM) { await page.evaluate(async () => (await import("/src/prefs/navSettings.ts")).setMobileNavigationAtBottom(true)); await page.reload({ waitUntil: "commit" }); await page.waitForFunction(() => document.querySelector(".app-container \.main-content"), null, { timeout: 30000 }); await page.waitForTimeout(1500); }
 await page.locator(".toast-close").first().click({ timeout: 800 }).catch(() => {});
 await page.evaluate((text) => { let el = document.getElementById("tine-global-css"); if (!el) { el = document.createElement("style"); el.id = "tine-global-css"; } el.textContent = text; document.head.appendChild(el); }, css);
-await page.evaluate(async () => (await import("/src/router.ts")).openAllPages());
+await page.locator('.mobile-navigation-toolbar .icon-btn[title^="Toggle sidebar"], .topbar .icon-btn[title^="Toggle sidebar"]').first().tap();
+await page.waitForTimeout(500);
+await page.locator(".nav-all-pages-open").evaluate((button) => button.click());
 await page.waitForSelector(".all-pages-head", { timeout: 10000 });
 await page.waitForTimeout(600);
 const measure = () => page.evaluate(() => {
